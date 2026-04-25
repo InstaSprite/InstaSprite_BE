@@ -1,0 +1,94 @@
+services:
+
+  # ---- PostgreSQL ----
+  postgres:
+    image: postgres:17-alpine
+    container_name: instasprite-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: instasprite
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d instasprite"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - instasprite-network
+
+  # ---- Redis ----
+  redis:
+    image: redis:7-alpine
+    container_name: instasprite-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - instasprite-network
+
+  # ---- RabbitMQ ----
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: instasprite-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # Management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - instasprite-network
+
+  # ---- Spring Boot Application ----
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: instasprite-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILE: ${SPRING_PROFILE:-dev}
+      DB_URL: jdbc:postgresql://postgres:5432/instasprite
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - instasprite-network
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+
+networks:
+  instasprite-network:
+    driver: bridge
