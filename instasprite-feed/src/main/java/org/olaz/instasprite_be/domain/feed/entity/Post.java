@@ -73,4 +73,9 @@ public class Post {
 		this.commentFlag = commentFlag;
 	}
 
+	public void update(String content, boolean commentFlag) {
+		this.content = content;
+		this.commentFlag = commentFlag;
+	}
+
 }

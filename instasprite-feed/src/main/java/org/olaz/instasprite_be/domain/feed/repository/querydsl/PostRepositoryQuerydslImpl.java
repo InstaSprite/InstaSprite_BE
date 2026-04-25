@@ -188,6 +188,26 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 	}
 
 	@Override
+	public List<PostDto> findAllPostDtoWithoutLoginWithCursor(Long cursor, int size) {
+		return queryFactory
+			.select(new QPostDto(
+				post.id,
+				post.content,
+				post.uploadDate,
+				post.member,
+				post.comments.size(),
+				post.postLikes.size(),
+				post.commentFlag
+			))
+			.from(post)
+			.innerJoin(post.member, member)
+			.where(cursor == null ? null : post.id.lt(cursor))
+			.orderBy(post.id.desc())
+			.limit(size + 1)
+			.fetch();
+	}
+
+	@Override
 	public Page<PostDto> searchPostDtoByContentContains(String content, Pageable pageable, Long memberId) {
 		final BooleanExpression predicate = post.content.containsIgnoreCase(content);
 

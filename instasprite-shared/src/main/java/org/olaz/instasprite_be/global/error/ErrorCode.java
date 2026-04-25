@@ -74,6 +74,7 @@ public enum ErrorCode {
     // Post
     POST_NOT_FOUND(400, "P001", "Post does not exist."),
     POST_CANT_DELETE(400, "P002", "Only the author can delete this post."),
+    POST_CANT_EDIT(400, "P008", "Only the author can edit this post."),
     POST_LIKE_NOT_FOUND(400, "P003", "User has not liked this post."),
     POST_LIKE_ALREADY_EXIST(400, "P004", "User already liked this post."),
     POST_IMAGES_AND_ALT_TEXTS_MISMATCH(400, "P005", "Number of post images and alt texts must match."),

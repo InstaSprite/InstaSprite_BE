@@ -52,7 +52,6 @@ import org.olaz.instasprite_be.domain.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.domain.member.dto.MemberDto;
 import org.olaz.instasprite_be.domain.member.entity.Member;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
-//import org.olaz.instasprite_be.domain.mention.service.MentionService;
 import org.olaz.instasprite_be.global.error.ErrorResponse.FieldError;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
@@ -71,7 +70,6 @@ public class PostService {
 	private final PostLikeRepository postLikeRepository;
 	private final PostImageRepository postImageRepository;
 //	private final PostTagRepository postTagRepository;
-	private final BookmarkRepository bookmarkRepository;
 	private final CommentRepository commentRepository;
 //	private final HashtagRepository hashtagRepository;
 //	private final HashtagPostRepository hashtagPostRepository;
@@ -81,6 +79,7 @@ public class PostService {
 //	private final HashtagService hashtagService;
 	private final PostLikeService postLikeService;
 	private final PostImageService postImageService;
+	private final BookmarkService bookmarkService;
 	private final FollowService followService;
 	private final StringExtractUtil stringExtractUtil;
 
@@ -101,15 +100,20 @@ public class PostService {
 
 		postRepository.save(post);
 		postImageService.saveAll(post, postImages, normalizedAltTexts);
-//		hashtagService.registerHashtags(post);
-//		mentionService.mentionMembers(loginMember, post);
-
-//		final Set<String> taggedMemberUsernames = request.getPostImageTags().stream()
-//			.map(PostImageTagRequest::getUsername)
-//			.collect(toSet());
-//		taggedMemberUsernames.remove(loginMember.getUsername());
 
 		return new PostUploadResponse(post.getId());
+	}
+
+	@Transactional
+	public void edit(Long postId, org.olaz.instasprite_be.domain.feed.dto.PostEditRequest request) {
+		final Member loginMember = authUtil.getLoginMember();
+		final Post post = getPostWithMember(postId);
+
+		if (!post.getMember().getId().equals(loginMember.getId())) {
+			throw new org.olaz.instasprite_be.domain.feed.exception.CantEditPostException();
+		}
+
+		post.update(request.getContent(), request.isCommentFlag());
 	}
 
 	@Transactional
@@ -125,6 +129,7 @@ public class PostService {
 //		hashtagService.unregisterHashtagsByDeletingPost(post);
 //		mentionService.deleteAll(post);
 		postLikeService.deleteAll(post);
+		bookmarkService.deleteAll(post);
 		postImageService.deleteAll(post);
 		commentService.deleteAllInPost(post);
 		postRepository.delete(post);
@@ -158,6 +163,19 @@ public class PostService {
 		}
 		
 		setContents(loginMember, postDtos);
+		return CursorPageResponse.of(postDtos, nextCursor);
+	}
+
+	public CursorPageResponse<PostDto> getPostDtoWithoutLoginWithCursor(Long cursor, int size) {
+		final List<PostDto> postDtos = postRepository.findAllPostDtoWithoutLoginWithCursor(cursor, size);
+		
+		Long nextCursor = null;
+		if (postDtos.size() > size) {
+			nextCursor = postDtos.get(size - 1).getPostId();
+			postDtos.remove(size);
+		}
+		
+		setContentWithoutLogins(postDtos);
 		return CursorPageResponse.of(postDtos, nextCursor);
 	}
 
@@ -260,26 +278,7 @@ public class PostService {
 		return likeMemberDtoPage;
 	}
 
-	@Transactional
-	public void bookmark(Long postId) {
-		final Post post = getPost(postId);
-		final Member loginMember = authUtil.getLoginMember();
-
-		if (post.getMember().getId().equals(loginMember.getId())) {
-			throw new BookmarkMyselfFailException();
-		}
-
-		if (bookmarkRepository.findByMemberAndPost(loginMember, post).isPresent()) {
-			throw new EntityAlreadyExistException(BOOKMARK_ALREADY_EXIST);
-		}
-
-		bookmarkRepository.save(new Bookmark(loginMember, post));
-	}
-
-	@Transactional
-	public void unBookmark(Long postId) {
-		bookmarkRepository.delete(getBookmark(authUtil.getLoginMember(), getPost(postId)));
-	}
+// Removed bookmark methods
 
 
 //	public Page<PostDto> getHashTagPosts(int page, int size, String name) {
@@ -330,6 +329,15 @@ public class PostService {
 //		}
 	}
 
+	private void setContentWithoutLogins(List<PostDto> postDtos) {
+		final List<Long> postIds = postDtos.stream()
+			.map(PostDto::getPostId)
+			.toList();
+
+		setPostImages(postDtos, postIds);
+		setMentionAndHashtagList(postDtos);
+	}
+
 	private void setMentionAndHashtagList(PostDto postDto) {
 		setMentionAndHashtagList(List.of(postDto));
 	}
@@ -360,6 +368,24 @@ public class PostService {
 			errors.add(new FieldError("postImages.size" + COMMA_WITH_BLANK + "altTexts.size",
 				postImages.size() + COMMA_WITH_BLANK + altTexts.size(),
 				POST_IMAGES_AND_ALT_TEXTS_MISMATCH.getMessage()));
+		}
+
+		final long MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+		final List<String> ALLOWED_CONTENT_TYPES = List.of("image/jpeg", "image/png", "image/webp");
+
+		for (int i = 0; i < postImages.size(); i++) {
+			MultipartFile file = postImages.get(i);
+			if (file == null || file.isEmpty()) {
+				errors.add(new FieldError("postImages[" + i + "]", "null/empty", "Image cannot be empty"));
+				continue;
+			}
+			if (file.getSize() > MAX_IMAGE_SIZE_BYTES) {
+				errors.add(new FieldError("postImages[" + i + "]", String.valueOf(file.getSize()), "Image size cannot exceed 5MB"));
+			}
+			String contentType = file.getContentType();
+			if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+				errors.add(new FieldError("postImages[" + i + "]", contentType, "Unsupported image type"));
+			}
 		}
 
 //		final Map<Long, List<PostImageTagRequest>> tagMapGroupByImageId = tags.stream()
@@ -486,11 +512,6 @@ public class PostService {
 	private Post getPostWithMember(Long postId) {
 		return postRepository.findWithMemberById(postId)
 			.orElseThrow(() -> new EntityNotFoundException(POST_NOT_FOUND));
-	}
-
-	private Bookmark getBookmark(Member member, Post post) {
-		return bookmarkRepository.findByMemberAndPost(member, post)
-			.orElseThrow(() -> new EntityNotFoundException(BOOKMARK_NOT_FOUND));
 	}
 
 }

@@ -64,7 +64,10 @@ public class SecurityConfig {
 
         "/api/v1/accounts/*/without",
         "/api/v1/accounts/*/posts/recent/without", 
-        "/api/v1/accounts/*/posts/without"
+        "/api/v1/accounts/*/posts/without",
+        
+        "/api/v1/posts/recent/page/without",
+        "/api/v1/posts/without"
     };
 
     @Bean
@@ -131,6 +134,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/accounts/*/without").permitAll()
                 .requestMatchers("/api/v1/accounts/*/posts/recent/without").permitAll()
                 .requestMatchers("/api/v1/accounts/*/posts/without").permitAll()
+                .requestMatchers("/api/v1/posts/recent/page/without").permitAll()
+                .requestMatchers("/api/v1/posts/without").permitAll()
                 .anyRequest().authenticated()
             )
             

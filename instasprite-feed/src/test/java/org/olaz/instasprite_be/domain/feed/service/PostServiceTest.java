@@ -47,7 +47,7 @@ class PostServiceTest {
     @Mock
     private PostImageRepository postImageRepository;
     @Mock
-    private BookmarkRepository bookmarkRepository;
+    private BookmarkService bookmarkService;
     @Mock
     private CommentRepository commentRepository;
     @Mock
@@ -95,6 +95,7 @@ class PostServiceTest {
             verify(postRepository).delete(post);
             verify(postLikeService).deleteAll(post);
             verify(postImageService).deleteAll(post);
+            verify(bookmarkService).deleteAll(post);
             verify(commentService).deleteAllInPost(post);
         }
 

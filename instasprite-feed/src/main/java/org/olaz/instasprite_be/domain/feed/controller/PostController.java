@@ -32,6 +32,7 @@ import org.olaz.instasprite_be.domain.feed.dto.CursorPageResponse;
 import org.olaz.instasprite_be.domain.feed.dto.PostDto;
 import org.olaz.instasprite_be.domain.feed.dto.PostUploadRequest;
 import org.olaz.instasprite_be.domain.feed.dto.PostUploadResponse;
+import org.olaz.instasprite_be.domain.feed.service.BookmarkService;
 import org.olaz.instasprite_be.domain.feed.service.PostService;
 import org.olaz.instasprite_be.domain.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.global.result.ResultResponse;
@@ -45,6 +46,7 @@ public class PostController {
 	private static final int BASE_POST_SIZE = 10;
 
 	private final PostService postService;
+	private final BookmarkService bookmarkService;
 
 	@Operation(summary = "Upload post")
 	@ApiResponses({
@@ -101,6 +103,51 @@ public class PostController {
 		final CursorPageResponse<PostDto> response = postService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_RECENT_POSTS_SUCCESS, response));
+	}
+
+	@Operation(summary = "Get paginated recent posts from all users without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "F005 - Recent posts page retrieved successfully."),
+		@ApiResponse(responseCode = "400", description = "G003 - Invalid input.\n"
+			+ "G004 - Invalid input type.")
+	})
+	@GetMapping(POST_RECENT_PATH + "/page/without")
+	public ResponseEntity<ResultResponse> getRecentPostsPageWithoutLogin(
+			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
+		final CursorPageResponse<PostDto> response = postService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
+
+		return ResponseEntity.ok(ResultResponse.of(GET_RECENT_POSTS_SUCCESS, response));
+	}
+
+	@Operation(summary = "Get paginated post list without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "F003 - Post list page retrieved successfully."),
+		@ApiResponse(responseCode = "400", description = "G003 - Invalid input.\n"
+			+ "G004 - Invalid input type.")
+	})
+	@GetMapping("/without")
+	public ResponseEntity<ResultResponse> getPostPageWithoutLogin(
+			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
+		final CursorPageResponse<PostDto> response = postService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
+
+		return ResponseEntity.ok(ResultResponse.of(GET_POST_PAGE_SUCCESS, response));
+	}
+
+	@Operation(summary = "Edit post")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Post edited successfully."),
+		@ApiResponse(responseCode = "400", description = "G003 - Invalid input.\n"
+			+ "F001 - Post does not exist.\n"
+			+ "F002 - Only the post author can edit the post."),
+		@ApiResponse(responseCode = "401", description = "M003 - Login required."),
+	})
+	@org.springframework.web.bind.annotation.PutMapping(POST_ID_PATH)
+	public ResponseEntity<ResultResponse> editPost(
+			@Parameter(description = "Post PK", example = "1", required = true) @PathVariable Long postId,
+			@Valid @org.springframework.web.bind.annotation.RequestBody org.olaz.instasprite_be.domain.feed.dto.PostEditRequest request) {
+		postService.edit(postId, request);
+
+		return ResponseEntity.ok(ResultResponse.of(org.olaz.instasprite_be.global.result.ResultCode.UPDATE_POST_SUCCESS));
 	}
 
 	@Operation(summary = "Delete post")
@@ -216,7 +263,7 @@ public class PostController {
 	@PostMapping(POST_SAVE_PATH)
 	public ResponseEntity<ResultResponse> bookmarkPost(
 			@Parameter(description = "Post PK", example = "1", required = true) @RequestParam Long postId) {
-		postService.bookmark(postId);
+		bookmarkService.bookmark(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(BOOKMARK_POST_SUCCESS));
 	}
@@ -233,7 +280,7 @@ public class PostController {
 	@DeleteMapping(POST_SAVE_PATH)
 	public ResponseEntity<ResultResponse> unBookmarkPost(
 			@Parameter(description = "Post PK", example = "1", required = true) @RequestParam Long postId) {
-		postService.unBookmark(postId);
+		bookmarkService.unBookmark(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(UNBOOKMARK_POST_SUCCESS));
 	}

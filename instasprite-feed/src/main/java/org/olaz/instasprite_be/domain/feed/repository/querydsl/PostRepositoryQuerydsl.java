@@ -22,6 +22,8 @@ public interface PostRepositoryQuerydsl {
 
 	List<PostDto> findAllPostDtoWithCursor(Long cursor, int size, Long memberId);
 
+	List<PostDto> findAllPostDtoWithoutLoginWithCursor(Long cursor, int size);
+
 	Optional<PostDto> findMostLikedPostDto();
 
 	Page<PostDto> searchPostDtoByContentContains(String content, Pageable pageable, Long memberId);
