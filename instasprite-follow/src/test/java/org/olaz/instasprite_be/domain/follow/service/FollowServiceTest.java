@@ -20,6 +20,7 @@ import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -48,6 +49,8 @@ class FollowServiceTest {
     private MemberRepository memberRepository;
     @Mock
     private AuthUtil authUtil;
+    @Mock
+    private EventPublisher eventPublisher;
 
     private Member memberA;
     private Member memberB;

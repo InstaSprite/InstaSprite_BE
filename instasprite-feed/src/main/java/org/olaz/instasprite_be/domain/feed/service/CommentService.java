@@ -1,6 +1,5 @@
 package org.olaz.instasprite_be.domain.feed.service;
 
-//import static org.olaz.instasprite_be.domain.alarm.dto.AlarmType.*;
 import static org.olaz.instasprite_be.global.error.ErrorCode.*;
 import static java.util.stream.Collectors.*;
 
@@ -17,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-//import org.olaz.instasprite_be.domain.alarm.service.AlarmService;
 import org.olaz.instasprite_be.domain.feed.dto.CommentDto;
 import org.olaz.instasprite_be.domain.feed.dto.CommentUploadRequest;
 import org.olaz.instasprite_be.domain.feed.dto.CommentUploadResponse;
@@ -31,16 +29,18 @@ import org.olaz.instasprite_be.domain.feed.repository.CommentLikeRepository;
 import org.olaz.instasprite_be.domain.feed.repository.CommentRepository;
 import org.olaz.instasprite_be.domain.feed.repository.PostLikeRepository;
 import org.olaz.instasprite_be.domain.feed.repository.PostRepository;
-//import org.olaz.instasprite_be.domain.hashtag.service.HashtagService;
 import org.olaz.instasprite_be.domain.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.domain.member.dto.MemberDto;
 import org.olaz.instasprite_be.domain.member.entity.Member;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
-//import org.olaz.instasprite_be.domain.mention.service.MentionService;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
+import org.olaz.instasprite_be.global.event.CommentCreatedEvent;
+import org.olaz.instasprite_be.global.event.CommentLikedEvent;
+import org.olaz.instasprite_be.global.event.CommentUnlikedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 
 @Service
 @Transactional(readOnly = true)
@@ -52,13 +52,10 @@ public class CommentService {
 	private final CommentRepository commentRepository;
 	private final PostLikeRepository postLikeRepository;
 	private final CommentLikeRepository commentLikeRepository;
-//	private final AlarmService alarmService;
-//	private final HashtagService hashtagService;
 	private final CommentLikeService commentLikeService;
-//	private final RecentCommentService recentCommentService;
-//	private final MentionService mentionService;
 	private final StringExtractUtil stringExtractUtil;
 	private final MemberRepository memberRepository;
+	private final EventPublisher eventPublisher;
 
 	@Transactional
 	public CommentUploadResponse uploadComment(CommentUploadRequest request) {
@@ -74,15 +71,12 @@ public class CommentService {
 		final Comment comment = commentRepository.save(
 			new Comment(isRootComment ? null : parent.get(), loginMember, post, request.getContent()));
 
-		if (isRootComment) {
-//			recentCommentService.updateByUploadingComment(post, loginMember, comment);
-		} else if (parent.get().getParent() != null) {
+		if (!isRootComment && parent.get().getParent() != null) {
 			throw new CantUploadReplyException();
 		}
 
-//		hashtagService.registerHashtags(post, comment);
-//		mentionService.mentionMembers(loginMember, comment);
-//		alarmService.alert(COMMENT, post.getMember(), post, comment);
+		eventPublisher.publish(new CommentCreatedEvent(
+			comment.getId(), post.getId(), post.getMember().getId(), loginMember.getId(), comment.getContent()));
 
 		final CommentDto commentDto = new CommentDto(
 			comment.getId(),
@@ -111,16 +105,8 @@ public class CommentService {
 			comments.addAll(commentRepository.findAllByParent(comment));
 		}
 
-//		alarmService.deleteAll(comments);
-//		hashtagService.unregisterHashtagsByDeletingComments(comment.getPost(), comments);
-//		mentionService.deleteAll(comments);
 		commentLikeService.deleteAll(comments);
 		commentRepository.deleteAll(comments.subList(1, comments.size()));
-
-//		if (isRootComment) {
-//			recentCommentService.updateByDeletingComment(loginMember, comment.getPost(), comment);
-//		}
-
 		commentRepository.delete(comment);
 	}
 
@@ -181,7 +167,8 @@ public class CommentService {
 			throw new EntityAlreadyExistException(COMMENT_LIKE_ALREADY_EXIST);
 
 		commentLikeRepository.save(new CommentLike(loginMember, comment));
-//		alarmService.alert(LIKE_COMMENT, comment.getMember(), comment.getPost(), comment);
+		eventPublisher.publish(new CommentLikedEvent(
+			commentId, comment.getPost().getId(), comment.getMember().getId(), loginMember.getId()));
 	}
 
 	@Transactional
@@ -190,7 +177,8 @@ public class CommentService {
 		final Member loginMember = authUtil.getLoginMember();
 		final CommentLike commentLike = getCommentLike(loginMember, comment);
 		commentLikeRepository.delete(commentLike);
-//		alarmService.delete(LIKE_COMMENT, comment.getMember(), comment);
+		eventPublisher.publish(new CommentUnlikedEvent(
+			commentId, comment.getPost().getId(), comment.getMember().getId(), loginMember.getId()));
 	}
 
 	public Page<LikeMemberDto> getCommentLikeMembersDtoPage(Long commentId, int page, int size) {

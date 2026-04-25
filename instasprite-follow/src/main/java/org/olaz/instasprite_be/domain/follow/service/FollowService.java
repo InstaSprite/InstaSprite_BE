@@ -24,7 +24,9 @@ import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.error.ErrorCode;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
+import org.olaz.instasprite_be.global.event.UserFollowedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 
 @Slf4j
 @Service
@@ -34,6 +36,7 @@ public class FollowService {
 	private final FollowRepository followRepository;
 	private final MemberRepository memberRepository;
 	private final AuthUtil authUtil;
+	private final EventPublisher eventPublisher;
 
 	@Transactional
 	public boolean follow(String followMemberUsername) {
@@ -52,6 +55,8 @@ public class FollowService {
 
 		final Follow follow = new Follow(member, followMember);
 		followRepository.save(follow);
+
+		eventPublisher.publish(new UserFollowedEvent(follow.getId(), member.getId(), followMember.getId()));
 
 		return true;
 	}

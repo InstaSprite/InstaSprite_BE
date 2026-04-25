@@ -19,6 +19,7 @@ import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistExceptio
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
@@ -60,6 +61,8 @@ class PostServiceTest {
     private FollowService followService;
     @Mock
     private StringExtractUtil stringExtractUtil;
+    @Mock
+    private EventPublisher eventPublisher;
 
     private long memberIdCounter = 1L;
 

@@ -12,60 +12,113 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    // ---- Exchange ----
-    public static final String EXCHANGE_NAME = "instasprite.exchange";
+	public static final String EXCHANGE = "instasprite.exchange";
 
-    // ---- Queue names ----
-    public static final String QUEUE_HASHTAG_PARSE = "instasprite.hashtag.parse";
-    public static final String QUEUE_NOTIFICATION_SEND = "instasprite.notification.send";
-    public static final String QUEUE_FOLLOW_EVENT = "instasprite.follow.event";
+	public static final String QUEUE_POST_CREATED = "instasprite.post.created";
+	public static final String QUEUE_POST_DELETED = "instasprite.post.deleted";
+	public static final String QUEUE_POST_LIKED = "instasprite.post.liked";
+	public static final String QUEUE_POST_UNLIKED = "instasprite.post.unliked";
+	public static final String QUEUE_COMMENT_CREATED = "instasprite.comment.created";
+	public static final String QUEUE_COMMENT_LIKED = "instasprite.comment.liked";
+	public static final String QUEUE_COMMENT_UNLIKED = "instasprite.comment.unliked";
+	public static final String QUEUE_USER_FOLLOWED = "instasprite.user.followed";
 
-    // ---- Routing keys ----
-    public static final String ROUTING_HASHTAG_PARSE = "hashtag.parse";
-    public static final String ROUTING_NOTIFICATION_SEND = "notification.send";
-    public static final String ROUTING_FOLLOW_EVENT = "follow.event";
+	public static final String KEY_POST_CREATED = "post.created";
+	public static final String KEY_POST_DELETED = "post.deleted";
+	public static final String KEY_POST_LIKED = "post.liked";
+	public static final String KEY_POST_UNLIKED = "post.unliked";
+	public static final String KEY_COMMENT_CREATED = "comment.created";
+	public static final String KEY_COMMENT_LIKED = "comment.liked";
+	public static final String KEY_COMMENT_UNLIKED = "comment.unliked";
+	public static final String KEY_USER_FOLLOWED = "user.followed";
 
-    // ---- Exchange ----
-    @Bean
-    public TopicExchange instaspriteExchange() {
-        return new TopicExchange(EXCHANGE_NAME);
-    }
+	@Bean
+	public TopicExchange instaspriteExchange() {
+		return new TopicExchange(EXCHANGE);
+	}
 
-    // ---- Queues ----
-    @Bean
-    public Queue hashtagParseQueue() {
-        return new Queue(QUEUE_HASHTAG_PARSE, true);
-    }
+	@Bean
+	public Queue postCreatedQueue() {
+		return new Queue(QUEUE_POST_CREATED, true);
+	}
 
-    @Bean
-    public Queue notificationSendQueue() {
-        return new Queue(QUEUE_NOTIFICATION_SEND, true);
-    }
+	@Bean
+	public Queue postDeletedQueue() {
+		return new Queue(QUEUE_POST_DELETED, true);
+	}
 
-    @Bean
-    public Queue followEventQueue() {
-        return new Queue(QUEUE_FOLLOW_EVENT, true);
-    }
+	@Bean
+	public Queue postLikedQueue() {
+		return new Queue(QUEUE_POST_LIKED, true);
+	}
 
-    // ---- Bindings ----
-    @Bean
-    public Binding hashtagBinding(Queue hashtagParseQueue, TopicExchange instaspriteExchange) {
-        return BindingBuilder.bind(hashtagParseQueue).to(instaspriteExchange).with(ROUTING_HASHTAG_PARSE);
-    }
+	@Bean
+	public Queue postUnlikedQueue() {
+		return new Queue(QUEUE_POST_UNLIKED, true);
+	}
 
-    @Bean
-    public Binding notificationBinding(Queue notificationSendQueue, TopicExchange instaspriteExchange) {
-        return BindingBuilder.bind(notificationSendQueue).to(instaspriteExchange).with(ROUTING_NOTIFICATION_SEND);
-    }
+	@Bean
+	public Queue commentCreatedQueue() {
+		return new Queue(QUEUE_COMMENT_CREATED, true);
+	}
 
-    @Bean
-    public Binding followBinding(Queue followEventQueue, TopicExchange instaspriteExchange) {
-        return BindingBuilder.bind(followEventQueue).to(instaspriteExchange).with(ROUTING_FOLLOW_EVENT);
-    }
+	@Bean
+	public Queue commentLikedQueue() {
+		return new Queue(QUEUE_COMMENT_LIKED, true);
+	}
 
-    // ---- Message Converter (JSON) ----
-    @Bean
-    public MessageConverter jsonMessageConverter() {
-        return new Jackson2JsonMessageConverter();
-    }
+	@Bean
+	public Queue commentUnlikedQueue() {
+		return new Queue(QUEUE_COMMENT_UNLIKED, true);
+	}
+
+	@Bean
+	public Queue userFollowedQueue() {
+		return new Queue(QUEUE_USER_FOLLOWED, true);
+	}
+
+	@Bean
+	public Binding postCreatedBinding(Queue postCreatedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(postCreatedQueue).to(instaspriteExchange).with(KEY_POST_CREATED);
+	}
+
+	@Bean
+	public Binding postDeletedBinding(Queue postDeletedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(postDeletedQueue).to(instaspriteExchange).with(KEY_POST_DELETED);
+	}
+
+	@Bean
+	public Binding postLikedBinding(Queue postLikedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(postLikedQueue).to(instaspriteExchange).with(KEY_POST_LIKED);
+	}
+
+	@Bean
+	public Binding postUnlikedBinding(Queue postUnlikedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(postUnlikedQueue).to(instaspriteExchange).with(KEY_POST_UNLIKED);
+	}
+
+	@Bean
+	public Binding commentCreatedBinding(Queue commentCreatedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(commentCreatedQueue).to(instaspriteExchange).with(KEY_COMMENT_CREATED);
+	}
+
+	@Bean
+	public Binding commentLikedBinding(Queue commentLikedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(commentLikedQueue).to(instaspriteExchange).with(KEY_COMMENT_LIKED);
+	}
+
+	@Bean
+	public Binding commentUnlikedBinding(Queue commentUnlikedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(commentUnlikedQueue).to(instaspriteExchange).with(KEY_COMMENT_UNLIKED);
+	}
+
+	@Bean
+	public Binding userFollowedBinding(Queue userFollowedQueue, TopicExchange instaspriteExchange) {
+		return BindingBuilder.bind(userFollowedQueue).to(instaspriteExchange).with(KEY_USER_FOLLOWED);
+	}
+
+	@Bean
+	public MessageConverter jacksonMessageConverter() {
+		return new Jackson2JsonMessageConverter();
+	}
 }

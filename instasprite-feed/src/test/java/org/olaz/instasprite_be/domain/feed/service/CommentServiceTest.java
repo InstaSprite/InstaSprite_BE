@@ -23,6 +23,7 @@ import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
@@ -56,6 +57,8 @@ class CommentServiceTest {
     private StringExtractUtil stringExtractUtil;
     @Mock
     private MemberRepository memberRepository;
+    @Mock
+    private EventPublisher eventPublisher;
 
     private long memberIdCounter = 1L;
 

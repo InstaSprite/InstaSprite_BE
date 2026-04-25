@@ -20,6 +20,11 @@
         </dependency>
         <dependency>
             <groupId>org.olaz</groupId>
+            <artifactId>instasprite-infra</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.olaz</groupId>
             <artifactId>instasprite-member</artifactId>
             <version>${project.version}</version>
         </dependency>

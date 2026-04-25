@@ -1,6 +1,5 @@
 package org.olaz.instasprite_be.domain.feed.service;
 
-//import static org.olaz.instasprite_be.domain.alarm.dto.AlarmType.*;
 import static org.olaz.instasprite_be.global.error.ErrorCode.*;
 import static org.olaz.instasprite_be.global.util.ConstantUtils.*;
 import static java.util.stream.Collectors.*;
@@ -21,15 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
 
-//import org.olaz.instasprite_be.domain.alarm.service.AlarmService;
 import org.olaz.instasprite_be.domain.feed.dto.CommentDto;
 import org.olaz.instasprite_be.domain.feed.dto.CursorPageResponse;
 import org.olaz.instasprite_be.domain.feed.dto.PostDto;
 import org.olaz.instasprite_be.domain.feed.dto.PostImageDto;
-//import org.olaz.instasprite_be.domain.feed.dto.PostImageTagRequest;
 import org.olaz.instasprite_be.domain.feed.dto.PostLikeCountDto;
 import org.olaz.instasprite_be.domain.feed.dto.PostLikeDto;
-//import org.olaz.instasprite_be.domain.feed.dto.PostTagDto;
 import org.olaz.instasprite_be.domain.feed.dto.PostUploadRequest;
 import org.olaz.instasprite_be.domain.feed.dto.PostUploadResponse;
 import org.olaz.instasprite_be.domain.feed.entity.Bookmark;
@@ -42,12 +38,8 @@ import org.olaz.instasprite_be.domain.feed.repository.CommentRepository;
 import org.olaz.instasprite_be.domain.feed.repository.PostImageRepository;
 import org.olaz.instasprite_be.domain.feed.repository.PostLikeRepository;
 import org.olaz.instasprite_be.domain.feed.repository.PostRepository;
-//import org.olaz.instasprite_be.domain.feed.repository.PostTagRepository;
 import org.olaz.instasprite_be.domain.follow.entity.Follow;
 import org.olaz.instasprite_be.domain.follow.service.FollowService;
-//import org.olaz.instasprite_be.domain.hashtag.repository.HashtagPostRepository;
-//import org.olaz.instasprite_be.domain.hashtag.repository.HashtagRepository;
-//import org.olaz.instasprite_be.domain.hashtag.service.HashtagService;
 import org.olaz.instasprite_be.domain.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.domain.member.dto.MemberDto;
 import org.olaz.instasprite_be.domain.member.entity.Member;
@@ -56,8 +48,13 @@ import org.olaz.instasprite_be.global.error.ErrorResponse.FieldError;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
+import org.olaz.instasprite_be.global.event.PostCreatedEvent;
+import org.olaz.instasprite_be.global.event.PostDeletedEvent;
+import org.olaz.instasprite_be.global.event.PostLikedEvent;
+import org.olaz.instasprite_be.global.event.PostUnlikedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
+import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 
 @Service
 @Transactional(readOnly = true)
@@ -69,19 +66,14 @@ public class PostService {
 	private final MemberRepository memberRepository;
 	private final PostLikeRepository postLikeRepository;
 	private final PostImageRepository postImageRepository;
-//	private final PostTagRepository postTagRepository;
 	private final CommentRepository commentRepository;
-//	private final HashtagRepository hashtagRepository;
-//	private final HashtagPostRepository hashtagPostRepository;
-//	private final AlarmService alarmService;
 	private final CommentService commentService;
-//	private final MentionService mentionService;
-//	private final HashtagService hashtagService;
 	private final PostLikeService postLikeService;
 	private final PostImageService postImageService;
 	private final BookmarkService bookmarkService;
 	private final FollowService followService;
 	private final StringExtractUtil stringExtractUtil;
+	private final EventPublisher eventPublisher;
 
 	@Transactional
 	public PostUploadResponse upload(PostUploadRequest request) {
@@ -100,6 +92,8 @@ public class PostService {
 
 		postRepository.save(post);
 		postImageService.saveAll(post, postImages, normalizedAltTexts);
+
+		eventPublisher.publish(new PostCreatedEvent(post.getId(), loginMember.getId(), post.getContent()));
 
 		return new PostUploadResponse(post.getId());
 	}
@@ -125,14 +119,14 @@ public class PostService {
 			throw new CantDeletePostException();
 		}
 
-//		alarmService.deleteAll(post);
-//		hashtagService.unregisterHashtagsByDeletingPost(post);
-//		mentionService.deleteAll(post);
+		final String postContent = post.getContent();
 		postLikeService.deleteAll(post);
 		bookmarkService.deleteAll(post);
 		postImageService.deleteAll(post);
 		commentService.deleteAllInPost(post);
 		postRepository.delete(post);
+
+		eventPublisher.publish(new PostDeletedEvent(postId, loginMember.getId(), postContent));
 	}
 
 	public Page<PostDto> getPostDtoPageForFollowedUsers(int size, int page) {
@@ -246,7 +240,7 @@ public class PostService {
 		}
 
 		postLikeRepository.save(new PostLike(loginMember, post));
-//		alarmService.alert(LIKE_POST, post.getMember(), post);
+		eventPublisher.publish(new PostLikedEvent(postId, post.getMember().getId(), loginMember.getId()));
 	}
 
 	@Transactional
@@ -254,7 +248,7 @@ public class PostService {
 		final Post post = getPostWithMember(postId);
 		final Member loginMember = authUtil.getLoginMember();
 		postLikeRepository.delete(getPostLike(loginMember, post));
-//		alarmService.delete(LIKE_POST, post.getMember(), post);
+		eventPublisher.publish(new PostUnlikedEvent(postId, post.getMember().getId(), loginMember.getId()));
 	}
 
 	public Page<LikeMemberDto> getPostLikeMembersDtoPage(Long postId, int page, int size) {
