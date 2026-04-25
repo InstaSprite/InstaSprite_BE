@@ -7,11 +7,14 @@ import org.olaz.instasprite_be.domain.follow.dto.FollowDto;
 import org.olaz.instasprite_be.domain.follow.dto.FollowerDto;
 import org.olaz.instasprite_be.domain.follow.entity.Follow;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface FollowRepositoryQuerydsl {
 
-	List<FollowerDto> findFollowings(Long loginId, Long memberId);
+	Page<FollowerDto> findFollowings(Long loginId, Long memberId, Pageable pageable);
 
-	List<FollowerDto> findFollowers(Long loginId, Long memberId);
+	Page<FollowerDto> findFollowers(Long loginId, Long memberId, Pageable pageable);
 
 	Map<String, List<FollowDto>> findFollowingMemberFollowMap(Long loginId, List<String> usernames);
 

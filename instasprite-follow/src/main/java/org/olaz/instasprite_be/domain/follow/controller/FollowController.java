@@ -104,8 +104,12 @@ public class FollowController {
 	public ResponseEntity<ResultResponse> getFollowings(
 			@Parameter(description = "Username of the account to get following list", required = true, example = "dlwlrma")
 			@PathVariable("memberUsername") @Validated
-			@NotBlank(message = "Username is required") String memberUsername) {
-		final List<FollowerDto> followings = followService.getFollowings(memberUsername);
+			@NotBlank(message = "Username is required") String memberUsername,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
+		
+		org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+		org.springframework.data.domain.Page<FollowerDto> followings = followService.getFollowings(memberUsername, pageable);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_FOLLOWINGS_SUCCESS, followings));
 	}
@@ -122,10 +126,32 @@ public class FollowController {
 	public ResponseEntity<ResultResponse> getFollowers(
 			@Parameter(description = "Username of the account to get follower list", required = true, example = "dlwlrma")
 			@PathVariable("memberUsername") @Validated
-			@NotBlank(message = "Username is required") String memberUsername) {
-		final List<FollowerDto> followings = followService.getFollowers(memberUsername);
+			@NotBlank(message = "Username is required") String memberUsername,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
+		
+		org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+		org.springframework.data.domain.Page<FollowerDto> followers = followService.getFollowers(memberUsername, pageable);
 
-		return ResponseEntity.ok(ResultResponse.of(GET_FOLLOWERS_SUCCESS, followings));
+		return ResponseEntity.ok(ResultResponse.of(GET_FOLLOWERS_SUCCESS, followers));
+	}
+
+	@Operation(summary = "Get follower/following counts")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Retrieved counts successfully."),
+		@ApiResponse(responseCode = "400", description = "M001 - User does not exist.")
+	})
+	@GetMapping("/follow/{memberUsername}/counts")
+	public ResponseEntity<ResultResponse> getCounts(
+			@Parameter(description = "Username of the account to get counts for", required = true, example = "dlwlrma")
+			@PathVariable("memberUsername") @Validated
+			@NotBlank(message = "Username is required") String memberUsername) {
+		
+		long followers = followService.countFollowers(memberUsername);
+		long followings = followService.countFollowings(memberUsername);
+		
+		return ResponseEntity.ok(ResultResponse.of(org.olaz.instasprite_be.global.result.ResultCode.GET_FOLLOWERS_SUCCESS, 
+			new org.olaz.instasprite_be.domain.follow.dto.FollowCountsDto(followers, followings)));
 	}
 
 }

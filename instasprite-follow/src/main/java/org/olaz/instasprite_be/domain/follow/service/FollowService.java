@@ -4,13 +4,14 @@ import static org.olaz.instasprite_be.global.error.ErrorCode.*;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-//import org.olaz.instasprite_be.domain.alarm.service.AlarmService;
 import org.olaz.instasprite_be.domain.follow.dto.FollowerDto;
 import org.olaz.instasprite_be.domain.follow.entity.Follow;
 import org.olaz.instasprite_be.domain.follow.exception.FollowMyselfFailException;
@@ -19,7 +20,6 @@ import org.olaz.instasprite_be.domain.follow.exception.UnfollowFailException;
 import org.olaz.instasprite_be.domain.follow.exception.UnfollowMyselfFailException;
 import org.olaz.instasprite_be.domain.follow.repository.FollowRepository;
 import org.olaz.instasprite_be.domain.member.entity.Member;
-//import org.olaz.instasprite_be.domain.member.repository.BlockRepository;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.error.ErrorCode;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
@@ -33,8 +33,6 @@ public class FollowService {
 
 	private final FollowRepository followRepository;
 	private final MemberRepository memberRepository;
-//	private final BlockRepository blockRepository;
-//	private final AlarmService alarmService;
 	private final AuthUtil authUtil;
 
 	@Transactional
@@ -52,17 +50,8 @@ public class FollowService {
 			throw new EntityAlreadyExistException(ErrorCode.FOLLOW_ALREADY_EXIST);
 		}
 
-//		if (blockRepository.existsByMemberIdAndBlockMemberId(followMember.getId(), member.getId())) {
-//			return false;
-//		}
-
-
-//		blockRepository.findByMemberIdAndBlockMemberId(member.getId(), followMember.getId())
-//			.ifPresent(blockRepository::delete);
-
 		final Follow follow = new Follow(member, followMember);
 		followRepository.save(follow);
-//		alarmService.alert(followMember, follow);
 
 		return true;
 	}
@@ -78,7 +67,6 @@ public class FollowService {
 		final Follow follow = followRepository
 			.findByMemberIdAndFollowMemberId(memberId, followMember.getId())
 			.orElseThrow(UnfollowFailException::new);
-//		alarmService.delete(followMember, follow);
 		followRepository.delete(follow);
 
 		return true;
@@ -100,25 +88,23 @@ public class FollowService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<FollowerDto> getFollowings(String memberUsername) {
+	public Page<FollowerDto> getFollowings(String memberUsername, Pageable pageable) {
 		final Long memberId = authUtil.getLoginMemberId();
 
 		final Member toMember = memberRepository.findByUsername(memberUsername)
 			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
 
-		final List<FollowerDto> result = followRepository.findFollowings(memberId, toMember.getId());
-		return result;
+		return followRepository.findFollowings(memberId, toMember.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)
-	public List<FollowerDto> getFollowers(String memberUsername) {
+	public Page<FollowerDto> getFollowers(String memberUsername, Pageable pageable) {
 		final Long memberId = authUtil.getLoginMemberId();
 
 		final Member toMember = memberRepository.findByUsername(memberUsername)
 			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
 
-		final List<FollowerDto> result = followRepository.findFollowers(memberId, toMember.getId());
-		return result;
+		return followRepository.findFollowers(memberId, toMember.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)
@@ -126,5 +112,18 @@ public class FollowService {
 		return followRepository.findAllByMember(member);
 	}
 
+	@Transactional(readOnly = true)
+	public long countFollowings(String memberUsername) {
+		final Member member = memberRepository.findByUsername(memberUsername)
+			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
+		return followRepository.countByMemberId(member.getId());
+	}
+
+	@Transactional(readOnly = true)
+	public long countFollowers(String memberUsername) {
+		final Member member = memberRepository.findByUsername(memberUsername)
+			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
+		return followRepository.countByFollowMemberId(member.getId());
+	}
 
 }

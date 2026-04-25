@@ -1,14 +1,5 @@
 package org.olaz.instasprite_be.domain.follow.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.never;
-
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,19 +8,32 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import org.olaz.instasprite_be.domain.follow.dto.FollowerDto;
 import org.olaz.instasprite_be.domain.follow.entity.Follow;
 import org.olaz.instasprite_be.domain.follow.exception.FollowMyselfFailException;
-import org.olaz.instasprite_be.domain.follow.exception.UnfollowMyselfFailException;
 import org.olaz.instasprite_be.domain.follow.exception.UnfollowFailException;
+import org.olaz.instasprite_be.domain.follow.exception.UnfollowMyselfFailException;
 import org.olaz.instasprite_be.domain.follow.repository.FollowRepository;
 import org.olaz.instasprite_be.domain.member.entity.Member;
-import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
+import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FollowService Unit Tests")
@@ -38,9 +42,12 @@ class FollowServiceTest {
     @InjectMocks
     private FollowService followService;
 
-    @Mock private FollowRepository followRepository;
-    @Mock private MemberRepository memberRepository;
-    @Mock private AuthUtil authUtil;
+    @Mock
+    private FollowRepository followRepository;
+    @Mock
+    private MemberRepository memberRepository;
+    @Mock
+    private AuthUtil authUtil;
 
     private Member memberA;
     private Member memberB;
@@ -162,6 +169,57 @@ class FollowServiceTest {
 
             assertThatThrownBy(() -> followService.unfollow("userB"))
                     .isInstanceOf(UnfollowFailException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Pagination and Counts")
+    class PaginationAndCounts {
+
+        @Test
+        @DisplayName("should get paginated followings")
+        void getFollowings_success() {
+            Pageable pageable = PageRequest.of(0, 10);
+            Page<FollowerDto> mockPage = new PageImpl<>(java.util.Collections.emptyList());
+
+            given(authUtil.getLoginMemberId()).willReturn(1L);
+            given(memberRepository.findByUsername("userB")).willReturn(Optional.of(memberB));
+            given(followRepository.findFollowings(1L, memberB.getId(), pageable)).willReturn(mockPage);
+
+            Page<FollowerDto> result = followService.getFollowings("userB", pageable);
+
+            assertThat(result).isNotNull();
+            verify(followRepository).findFollowings(1L, memberB.getId(), pageable);
+        }
+
+        @Test
+        @DisplayName("should get paginated followers")
+        void getFollowers_success() {
+            Pageable pageable = PageRequest.of(0, 10);
+            Page<FollowerDto> mockPage = new PageImpl<>(java.util.Collections.emptyList());
+
+            given(authUtil.getLoginMemberId()).willReturn(1L);
+            given(memberRepository.findByUsername("userA")).willReturn(Optional.of(memberA));
+            given(followRepository.findFollowers(1L, memberA.getId(), pageable)).willReturn(mockPage);
+
+            Page<FollowerDto> result = followService.getFollowers("userA", pageable);
+
+            assertThat(result).isNotNull();
+            verify(followRepository).findFollowers(1L, memberA.getId(), pageable);
+        }
+
+        @Test
+        @DisplayName("should return count of followers and followings")
+        void counts_success() {
+            given(memberRepository.findByUsername("userA")).willReturn(Optional.of(memberA));
+            given(followRepository.countByMemberId(memberA.getId())).willReturn(5);
+            given(followRepository.countByFollowMemberId(memberA.getId())).willReturn(10);
+
+            long followings = followService.countFollowings("userA");
+            long followers = followService.countFollowers("userA");
+
+            assertThat(followings).isEqualTo(5L);
+            assertThat(followers).isEqualTo(10L);
         }
     }
 }

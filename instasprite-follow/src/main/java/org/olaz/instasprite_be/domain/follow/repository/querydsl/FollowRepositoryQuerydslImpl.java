@@ -16,6 +16,11 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
+import com.querydsl.jpa.impl.JPAQuery;
+
 import org.olaz.instasprite_be.domain.follow.dto.FollowDto;
 import org.olaz.instasprite_be.domain.follow.dto.FollowerDto;
 import org.olaz.instasprite_be.domain.follow.dto.QFollowDto;
@@ -28,13 +33,13 @@ public class FollowRepositoryQuerydslImpl implements FollowRepositoryQuerydsl {
 	private final JPAQueryFactory queryFactory;
 
 	@Override
-	public List<FollowerDto> findFollowings(Long loginId, Long memberId) {
-		return findFollowerDtoInMemberIdList(loginId, findFollowingIdList(memberId));
+	public Page<FollowerDto> findFollowings(Long loginId, Long memberId, Pageable pageable) {
+		return findFollowerDtoInMemberIdList(loginId, findFollowingIdList(memberId), pageable);
 	}
 
 	@Override
-	public List<FollowerDto> findFollowers(Long loginId, Long memberId) {
-		return findFollowerDtoInMemberIdList(loginId, findFollowerIdList(memberId));
+	public Page<FollowerDto> findFollowers(Long loginId, Long memberId, Pageable pageable) {
+		return findFollowerDtoInMemberIdList(loginId, findFollowerIdList(memberId), pageable);
 	}
 
 	@Override
@@ -78,8 +83,8 @@ public class FollowRepositoryQuerydslImpl implements FollowRepositoryQuerydsl {
 			follow.followMember.id.in(agentIds));
 	}
 
-	private List<FollowerDto> findFollowerDtoInMemberIdList(Long loginId, JPQLQuery<Long> memberIdList) {
-		return queryFactory
+	private Page<FollowerDto> findFollowerDtoInMemberIdList(Long loginId, JPQLQuery<Long> memberIdList, Pageable pageable) {
+		List<FollowerDto> content = queryFactory
 			.select(new QFollowerDto(
 				member,
 				JPAExpressions
@@ -93,7 +98,16 @@ public class FollowRepositoryQuerydslImpl implements FollowRepositoryQuerydsl {
 				member.id.eq(loginId)))
 			.from(member)
 			.where(member.id.in(memberIdList))
+			.offset(pageable.getOffset())
+			.limit(pageable.getPageSize())
 			.fetch();
+
+		JPAQuery<Long> countQuery = queryFactory
+			.select(member.count())
+			.from(member)
+			.where(member.id.in(memberIdList));
+
+		return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
 	}
 
 	private JPQLQuery<Long> findFollowingIdList(Long memberId) {
