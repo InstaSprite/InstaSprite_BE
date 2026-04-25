@@ -1,5 +1,7 @@
 package org.olaz.instasprite_be.domain.member.entity;
 
+import org.olaz.instasprite_be.global.enums.MemberProvider;
+import org.olaz.instasprite_be.global.enums.MemberRole;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;

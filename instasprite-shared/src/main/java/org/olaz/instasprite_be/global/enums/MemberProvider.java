@@ -1,4 +1,4 @@
-package org.olaz.instasprite_be.domain.member.entity;
+package org.olaz.instasprite_be.global.enums;
 
 public enum MemberProvider {
     GOOGLE,

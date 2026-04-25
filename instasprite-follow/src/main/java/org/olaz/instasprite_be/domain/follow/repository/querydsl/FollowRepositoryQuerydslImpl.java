@@ -3,6 +3,8 @@ package org.olaz.instasprite_be.domain.follow.repository.querydsl;
 import static org.olaz.instasprite_be.domain.follow.entity.QFollow.*;
 import static org.olaz.instasprite_be.domain.member.entity.QMember.*;
 
+import org.olaz.instasprite_be.domain.member.entity.Member;
+
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

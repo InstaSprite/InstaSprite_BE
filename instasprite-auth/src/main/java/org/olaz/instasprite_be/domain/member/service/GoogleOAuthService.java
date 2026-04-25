@@ -9,7 +9,7 @@ import com.google.api.client.json.gson.GsonFactory;
 import org.olaz.instasprite_be.domain.member.dto.GoogleUserInfo;
 import org.olaz.instasprite_be.domain.member.dto.JwtDto;
 import org.olaz.instasprite_be.domain.member.entity.Member;
-import org.olaz.instasprite_be.domain.member.entity.MemberProvider;
+import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.domain.member.exception.TotpInvalidCodeException;
 import org.olaz.instasprite_be.domain.member.exception.TotpRequiredException;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;

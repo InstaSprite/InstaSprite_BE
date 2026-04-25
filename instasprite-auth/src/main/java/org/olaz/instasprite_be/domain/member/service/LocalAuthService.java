@@ -6,7 +6,7 @@ import org.olaz.instasprite_be.domain.member.dto.JwtDto;
 import org.olaz.instasprite_be.domain.member.dto.LocalLoginRequest;
 import org.olaz.instasprite_be.domain.member.dto.LocalRegisterRequest;
 import org.olaz.instasprite_be.domain.member.entity.Member;
-import org.olaz.instasprite_be.domain.member.entity.MemberProvider;
+import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.domain.member.exception.EmailAlreadyRegisteredException;
 import org.olaz.instasprite_be.domain.member.exception.InvalidCredentialsException;
 import org.olaz.instasprite_be.domain.member.exception.ProviderMismatchException;

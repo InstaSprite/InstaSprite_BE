@@ -8,7 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.olaz.instasprite_be.domain.member.entity.Member;
-import org.olaz.instasprite_be.domain.member.entity.MemberProvider;
+import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.domain.member.exception.EmailAlreadyVerifiedException;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
 import org.olaz.instasprite_be.domain.member.service.EmailVerificationService;
