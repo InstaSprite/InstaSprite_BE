@@ -53,7 +53,7 @@ public class LocalAuthService {
                 .build();
 
         Member saved = memberRepository.save(member);
-//        emailVerificationService.sendVerificationEmailForLocalMember(saved);
+        emailVerificationService.sendVerificationEmailForLocalMember(saved);
     }
 
     @Transactional(readOnly = true)

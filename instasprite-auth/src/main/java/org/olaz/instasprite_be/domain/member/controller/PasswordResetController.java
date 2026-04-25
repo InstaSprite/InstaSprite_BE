@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.olaz.instasprite_be.domain.member.dto.ForgotPasswordRequest;
@@ -12,7 +13,10 @@ import org.olaz.instasprite_be.domain.member.dto.ResetPasswordRequest;
 import org.olaz.instasprite_be.domain.member.service.PasswordResetService;
 import org.olaz.instasprite_be.global.result.ResultCode;
 import org.olaz.instasprite_be.global.result.ResultResponse;
+import org.olaz.instasprite_be.global.util.ClientIpUtil;
 import org.olaz.instasprite_be.global.util.UrlConstant;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +35,7 @@ import static org.olaz.instasprite_be.global.result.ResultCode.*;
 public class PasswordResetController {
 
     private final PasswordResetService passwordResetService;
+    private final InMemoryRateLimiter rateLimiter;
 
     @Operation(summary = "Request password reset")
     @ApiResponses({
@@ -40,8 +45,16 @@ public class PasswordResetController {
             @ApiResponse(responseCode = "500", description = "E001 - Error occurred while sending email.")
     })
     @PostMapping(UrlConstant.AUTH_PASSWORD_FORGOT)
-    public ResponseEntity<ResultResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+    public ResponseEntity<ResultResponse> forgotPassword(HttpServletRequest httpRequest, @Valid @RequestBody ForgotPasswordRequest request) {
         log.info("Password reset requested for email: {}", request.getEmail());
+
+        String ip = ClientIpUtil.getClientIp(httpRequest);
+        rateLimiter.consumeOrThrow(
+                "auth:password-reset:" + ip,
+                RateLimitPolicy.PASSWORD_RESET_CAPACITY,
+                RateLimitPolicy.PASSWORD_RESET_REFILL,
+                1
+        );
 
         passwordResetService.sendPasswordResetEmail(request.getEmail());
 

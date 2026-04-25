@@ -18,6 +18,8 @@ import org.olaz.instasprite_be.domain.member.exception.ProviderMismatchException
 import org.olaz.instasprite_be.global.result.ResultResponse;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.UrlConstant;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -40,6 +42,7 @@ public class EmailVerificationController {
     private final EmailVerificationService emailVerificationService;
     private final MemberRepository memberRepository;
     private final AuthUtil authUtil;
+    private final InMemoryRateLimiter rateLimiter;
 
     @Operation(summary = "Verify email via token (from link)")
     @ApiResponses({
@@ -79,6 +82,14 @@ public class EmailVerificationController {
         if (me.isEmailVerified()) {
             throw new EmailAlreadyVerifiedException();
         }
+
+        rateLimiter.consumeOrThrow(
+                "auth:email-resend:" + me.getId(),
+                RateLimitPolicy.EMAIL_RESEND_CAPACITY,
+                RateLimitPolicy.EMAIL_RESEND_REFILL,
+                1
+        );
+
         emailVerificationService.sendVerificationEmailForLocalMember(me);
 
         return ResponseEntity.ok(ResultResponse.of(EMAIL_VERIFY_RESEND_SUCCESS));
