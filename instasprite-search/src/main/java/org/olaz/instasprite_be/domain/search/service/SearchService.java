@@ -29,12 +29,23 @@ public class SearchService {
 
 		if (query.startsWith("@")) {
 			final String username = query.substring(1);
+			if (username.length() < 2) {
+				throw new org.olaz.instasprite_be.global.error.exception.InvalidInputException(
+					java.util.List.of(new org.olaz.instasprite_be.global.error.ErrorResponse.FieldError("q", query, "Search query for member must have at least 2 characters after '@'."))
+				);
+			}
 			final Page<MemberDto> members = memberRepository.searchMemberDtoByUsernameContains(username, pageable);
-			return SearchResponse.members(members.getContent());
+			return SearchResponse.members(members);
+		}
+
+		if (query.length() < 2) {
+			throw new org.olaz.instasprite_be.global.error.exception.InvalidInputException(
+				java.util.List.of(new org.olaz.instasprite_be.global.error.ErrorResponse.FieldError("q", query, "Search query must have at least 2 characters."))
+			);
 		}
 
 		final Page<PostDto> posts = postService.searchPostsByContent(query, page, size);
-		return SearchResponse.posts(posts.getContent());
+		return SearchResponse.posts(posts);
 	}
 }
 
