@@ -33,6 +33,7 @@ public class EditProfileResponse {
 		this.memberName = member.getName();
 		this.memberIntroduce = member.getIntroduce();
 		this.memberEmail = member.getEmail();
+		this.memberImageUrl = member.getImage() != null ? member.getImage().getImageUrl() : null;
 	}
 
 }

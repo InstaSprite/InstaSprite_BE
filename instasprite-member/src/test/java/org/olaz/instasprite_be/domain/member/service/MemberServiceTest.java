@@ -3,8 +3,10 @@ package org.olaz.instasprite_be.domain.member.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import org.olaz.instasprite_be.domain.member.dto.EditProfileRequest;
 import org.olaz.instasprite_be.domain.member.dto.EditProfileResponse;
@@ -21,9 +25,11 @@ import org.olaz.instasprite_be.domain.member.entity.Member;
 import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.domain.member.exception.UsernameAlreadyExistException;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
+import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.vo.Image;
+import org.olaz.instasprite_be.global.vo.ImageType;
 import org.olaz.instasprite_be.infra.storage.ImageUploader;
-import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("MemberService Unit Tests")
@@ -62,6 +68,7 @@ class MemberServiceTest {
             MenuMemberProfile profile = memberService.getMenuMemberProfile();
 
             assertThat(profile).isNotNull();
+            assertThat(profile.getMemberUsername()).isEqualTo("testuser");
         }
     }
 
@@ -78,6 +85,7 @@ class MemberServiceTest {
             EditProfileResponse response = memberService.getEditProfile();
 
             assertThat(response).isNotNull();
+            assertThat(response.getMemberUsername()).isEqualTo("testuser");
         }
     }
 
@@ -86,20 +94,35 @@ class MemberServiceTest {
     class EditProfile {
 
         @Test
-        @DisplayName("should update profile fields successfully")
-        void editProfile_success() {
+        @DisplayName("should update profile fields and trim whitespace")
+        void editProfile_trimAndSuccess() {
             Member member = createMember();
             given(authUtil.getLoginMember()).willReturn(member);
             given(memberRepository.existsByUsername("newname")).willReturn(false);
 
             EditProfileRequest request = new EditProfileRequest(
-                    "newname", "New Name", "Hello world", "new@example.com");
+                    "  newname  ", "  New Name  ", "  Hello world  ", "  new@example.com  ");
 
             memberService.editProfile(request);
 
             assertThat(member.getUsername()).isEqualTo("newname");
             assertThat(member.getName()).isEqualTo("New Name");
+            assertThat(member.getEmail()).isEqualTo("new@example.com");
             assertThat(member.getIntroduce()).isEqualTo("Hello world");
+        }
+
+        @Test
+        @DisplayName("should sanitize HTML from introduction")
+        void editProfile_sanitizeHtml() {
+            Member member = createMember();
+            given(authUtil.getLoginMember()).willReturn(member);
+
+            EditProfileRequest request = new EditProfileRequest(
+                    "testuser", "Name", "<script>alert(1)</script>Hello <b>world</b>", "test@example.com");
+
+            memberService.editProfile(request);
+
+            assertThat(member.getIntroduce()).isEqualTo("alert(1)Hello world");
         }
 
         @Test
@@ -129,6 +152,61 @@ class MemberServiceTest {
 
             assertThatThrownBy(() -> memberService.editProfile(request))
                     .isInstanceOf(UsernameAlreadyExistException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Image Upload")
+    class ImageUpload {
+
+        @Test
+        @DisplayName("should throw on empty file")
+        void uploadImage_emptyFile_throws() {
+            MockMultipartFile file = new MockMultipartFile("file", new byte[0]);
+
+            assertThatThrownBy(() -> memberService.uploadMemberImage(file))
+                    .isInstanceOf(org.olaz.instasprite_be.global.error.exception.BusinessException.class);
+        }
+
+        @Test
+        @DisplayName("should throw on file too large")
+        void uploadImage_tooLarge_throws() {
+            byte[] largeContent = new byte[6 * 1024 * 1024]; // 6MB
+            MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", largeContent);
+
+            assertThatThrownBy(() -> memberService.uploadMemberImage(file))
+                    .isInstanceOf(org.olaz.instasprite_be.global.error.exception.BusinessException.class);
+        }
+
+        @Test
+        @DisplayName("should throw on invalid content type")
+        void uploadImage_invalidType_throws() {
+            MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "hello".getBytes());
+
+            assertThatThrownBy(() -> memberService.uploadMemberImage(file))
+                    .isInstanceOf(org.olaz.instasprite_be.global.error.exception.NotSupportedImageTypeException.class);
+        }
+
+        @Test
+        @DisplayName("should upload valid image successfully")
+        void uploadImage_success() {
+            Member member = createMember();
+            given(authUtil.getLoginMember()).willReturn(member);
+            MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", "image content".getBytes());
+            Image newImage = Image.builder()
+                    .imageName("test")
+                    .imageType(ImageType.JPEG)
+                    .imageUrl("new-url")
+                    .imageUUID("uuid")
+                    .build();
+
+            given(imageUploader.uploadImage(any(), anyString())).willReturn(newImage);
+
+            memberService.uploadMemberImage(file);
+
+            verify(imageUploader).deleteImage(any(Image.class), anyString());
+            verify(memberRepository).save(member);
+            assertThat(member.getImage().getImageUrl()).isEqualTo("new-url");
         }
     }
 

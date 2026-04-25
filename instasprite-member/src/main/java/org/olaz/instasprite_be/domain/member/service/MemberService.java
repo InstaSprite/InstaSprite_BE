@@ -15,7 +15,7 @@ import org.olaz.instasprite_be.domain.member.dto.MenuMemberProfile;
 import org.olaz.instasprite_be.domain.member.entity.Member;
 import org.olaz.instasprite_be.domain.member.exception.UsernameAlreadyExistException;
 import org.olaz.instasprite_be.domain.member.repository.MemberRepository;
-import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
+import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.vo.Image;
 import org.olaz.instasprite_be.infra.storage.ImageUploader;
@@ -31,6 +31,14 @@ import org.olaz.instasprite_be.infra.storage.ImageUploader;
 public class MemberService {
 
 	private static final String MEMBER_S3_DIRNAME = "member";
+
+	/** Maximum file size for profile images (5 MB) */
+	private static final long MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+	private static final java.util.Set<String> ALLOWED_CONTENT_TYPES = java.util.Set.of(
+			"image/jpeg", "image/png", "image/webp"
+	);
+
 	private final AuthUtil authUtil;
 	private final MemberRepository memberRepository;
 	private final ImageUploader imageUploader;
@@ -42,6 +50,8 @@ public class MemberService {
 
 	@Transactional
 	public void uploadMemberImage(MultipartFile uploadedImage) {
+		validateImageFile(uploadedImage);
+
 		final Member member = authUtil.getLoginMember();
 
 		// Delete existing image
@@ -70,8 +80,14 @@ public class MemberService {
 	public void editProfile(EditProfileRequest editProfileRequest) {
 		final Member member = authUtil.getLoginMember();
 
-		if (memberRepository.existsByUsername(editProfileRequest.getMemberUsername())
-			&& !member.getUsername().equals(editProfileRequest.getMemberUsername())) {
+		String newUsername = editProfileRequest.getMemberUsername().trim();
+		editProfileRequest.setMemberUsername(newUsername);
+
+		String newEmail = editProfileRequest.getMemberEmail().trim();
+		editProfileRequest.setMemberEmail(newEmail);
+
+		if (memberRepository.existsByUsername(newUsername)
+			&& !member.getUsername().equals(newUsername)) {
 			throw new UsernameAlreadyExistException();
 		}
 
@@ -85,11 +101,37 @@ public class MemberService {
 		return !memberRepository.existsByUsername(username);
 	}
 
-	private void updateMemberProfile(Member member, EditProfileRequest editProfileRequest) {
-		member.updateUsername(editProfileRequest.getMemberUsername());
-		member.updateName(editProfileRequest.getMemberName());
-		member.updateEmail(editProfileRequest.getMemberEmail());
-		member.updateIntroduce(editProfileRequest.getMemberIntroduce());
+	// ── Private helpers ──────────────────────────────────────
+
+	private void updateMemberProfile(Member member, EditProfileRequest request) {
+		member.updateUsername(request.getMemberUsername().trim());
+		member.updateName(request.getMemberName().trim());
+		member.updateEmail(request.getMemberEmail().trim());
+
+		// Sanitize introduction: strip HTML tags, trim
+		String introduce = request.getMemberIntroduce();
+		if (introduce != null) {
+			introduce = introduce.replaceAll("<[^>]*>", "").trim();
+			if (introduce.isEmpty()) {
+				introduce = null;
+			}
+		}
+		member.updateIntroduce(introduce);
+	}
+
+	private void validateImageFile(MultipartFile file) {
+		if (file == null || file.isEmpty()) {
+			throw new org.olaz.instasprite_be.global.error.exception.BusinessException(INPUT_VALUE_INVALID);
+		}
+
+		if (file.getSize() > MAX_IMAGE_SIZE_BYTES) {
+			throw new org.olaz.instasprite_be.global.error.exception.BusinessException(INPUT_VALUE_INVALID);
+		}
+
+		String contentType = file.getContentType();
+		if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+			throw new org.olaz.instasprite_be.global.error.exception.NotSupportedImageTypeException();
+		}
 	}
 
 }

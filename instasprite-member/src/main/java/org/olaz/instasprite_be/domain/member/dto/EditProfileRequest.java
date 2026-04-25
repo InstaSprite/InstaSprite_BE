@@ -3,9 +3,7 @@ package org.olaz.instasprite_be.domain.member.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-
-import org.hibernate.validator.constraints.Length;
-import org.hibernate.validator.constraints.URL;
+import jakarta.validation.constraints.Size;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
@@ -20,23 +18,25 @@ import lombok.Setter;
 @AllArgsConstructor
 public class EditProfileRequest {
 
-	@Schema(description = "Username", example = "dlwlrma", required = true)
+	@Schema(description = "Username (alphanumeric + underscore)", example = "dlwlrma", required = true)
 	@NotBlank(message = "Please enter username")
-	@Length(min = 4, max = 12, message = "ID must be between 4 and 12 characters")
+	@Size(min = 3, max = 20, message = "Username must be 3 to 20 characters")
+	@Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "Username can only contain letters, numbers, and underscores")
 	private String memberUsername;
 
 	@Schema(description = "Name", example = "John Doe", required = true)
 	@NotBlank(message = "Please enter name")
-	@Length(min = 2, max = 12, message = "Name must be between 2 and 12 characters")
+	@Size(min = 2, max = 20, message = "Name must be 2 to 20 characters")
 	private String memberName;
 
-	@Schema(description = "Introduction", example = "Hello everyone", required = false)
+	@Schema(description = "Introduction / bio", example = "Hello everyone", maxLength = 150)
+	@Size(max = 150, message = "Introduction must be at most 150 characters")
 	private String memberIntroduce;
 
 	@Schema(description = "Email", example = "aaa@gmail.com", required = true)
 	@NotBlank(message = "Email is required")
 	@Email(message = "Invalid email format")
+	@Size(max = 255, message = "Email must be at most 255 characters")
 	private String memberEmail;
 
 }
-
