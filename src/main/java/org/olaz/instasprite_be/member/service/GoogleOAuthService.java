@@ -40,9 +40,13 @@ public class GoogleOAuthService {
 //    private final SearchMemberRepository searchMemberRepository;
     private final JwtUtil jwtUtil;
     private final TotpService totpService;
+    private final TokenStoreService tokenStoreService;
 
     @Value("${google.client-id}")
     private String googleClientId;
+
+    @Value("${jwt.refresh-token-expires}")
+    private long refreshTokenValidity;
 
     /**
      * Verify Google ID token and extract user information
@@ -115,6 +119,8 @@ public class GoogleOAuthService {
 
             JwtDto jwtDto = jwtUtil.generateTokenDto(member);
             log.info("JWT tokens generated successfully");
+            
+            tokenStoreService.saveRefreshToken(member.getId().toString(), jwtDto.getRefreshToken(), refreshTokenValidity);
 
             JwtDto result = JwtDto.builder()
                     .type(jwtDto.getType())

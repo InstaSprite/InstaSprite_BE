@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -53,6 +55,7 @@ import org.olaz.instasprite_be.global.event.PostDeletedEvent;
 import org.olaz.instasprite_be.global.event.PostLikedEvent;
 import org.olaz.instasprite_be.global.event.PostUnlikedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.CacheKey;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
 import org.olaz.instasprite_be.infra.messaging.EventPublisher;
 
@@ -77,6 +80,7 @@ public class PostService {
 	private final org.olaz.instasprite_be.hashtag.service.HashtagService hashtagService;
 
 	@Transactional
+	@CacheEvict(value = CacheKey.PUBLIC_FEED, allEntries = true)
 	public PostUploadResponse upload(PostUploadRequest request) {
 		final List<MultipartFile> postImages = request.getPostImages();
 		final List<String> altTexts = request.getAltTexts();
@@ -112,6 +116,7 @@ public class PostService {
 	}
 
 	@Transactional
+	@CacheEvict(value = CacheKey.PUBLIC_FEED, allEntries = true)
 	public void delete(Long postId) {
 		final Member loginMember = authUtil.getLoginMember();
 		final Post post = getPostWithMember(postId);
@@ -161,6 +166,7 @@ public class PostService {
 		return CursorPageResponse.of(postDtos, nextCursor);
 	}
 
+	@Cacheable(value = CacheKey.PUBLIC_FEED, key = "#cursor == null ? 'null:' + #size : #cursor + ':' + #size")
 	public CursorPageResponse<PostDto> getPostDtoWithoutLoginWithCursor(Long cursor, int size) {
 		final List<PostDto> postDtos = postRepository.findAllPostDtoWithoutLoginWithCursor(cursor, size);
 		

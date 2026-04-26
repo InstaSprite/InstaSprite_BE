@@ -2,6 +2,8 @@ package org.olaz.instasprite_be.member.service;
 
 import static org.olaz.instasprite_be.global.error.ErrorCode.*;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,6 +19,7 @@ import org.olaz.instasprite_be.member.exception.UsernameAlreadyExistException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.CacheKey;
 import org.olaz.instasprite_be.global.vo.Image;
 import org.olaz.instasprite_be.infra.storage.ImageUploader;
 
@@ -43,12 +46,14 @@ public class MemberService {
 	private final MemberRepository memberRepository;
 	private final ImageUploader imageUploader;
 
+	@Cacheable(value = CacheKey.PROFILES, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
 	public MenuMemberProfile getMenuMemberProfile() {
 		final Member member = authUtil.getLoginMember();
 		return new MenuMemberProfile(member);
 	}
 
 	@Transactional
+	@CacheEvict(value = CacheKey.PROFILES, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
 	public void uploadMemberImage(MultipartFile uploadedImage) {
 		validateImageFile(uploadedImage);
 
@@ -64,6 +69,7 @@ public class MemberService {
 	}
 
 	@Transactional
+	@CacheEvict(value = CacheKey.PROFILES, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
 	public void deleteMemberImage() {
 		final Member member = authUtil.getLoginMember();
 		imageUploader.deleteImage(member.getImage(), MEMBER_S3_DIRNAME);
@@ -71,12 +77,15 @@ public class MemberService {
 		memberRepository.save(member);
 	}
 
+	// We don't cache getEditProfile because it returns detailed info that should be fresh for editing,
+	// but we could if needed. Since it's infrequently called, leaving it uncached is fine.
 	public EditProfileResponse getEditProfile() {
 		final Member member = authUtil.getLoginMember();
 		return new EditProfileResponse(member);
 	}
 
 	@Transactional
+	@CacheEvict(value = CacheKey.PROFILES, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
 	public void editProfile(EditProfileRequest editProfileRequest) {
 		final Member member = authUtil.getLoginMember();
 

@@ -10,6 +10,8 @@ import static org.mockito.Mockito.never;
 import java.util.Optional;
 import java.util.Set;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -53,6 +55,7 @@ class LocalAuthServiceTest {
     @Mock private JwtUtil jwtUtil;
     @Mock private TotpService totpService;
     @Mock private EmailVerificationService emailVerificationService;
+    @Mock private TokenStoreService tokenStoreService;
 
     private static Validator validator;
 
@@ -63,13 +66,15 @@ class LocalAuthServiceTest {
     }
 
     private Member createLocalMember() {
-        return Member.builder()
+        Member member = Member.builder()
                 .username("testuser")
                 .name("Test User")
                 .email("test@example.com")
                 .password("encodedPassword")
                 .provider(MemberProvider.LOCAL)
                 .build();
+        ReflectionTestUtils.setField(member, "id", 1L);
+        return member;
     }
 
     private Member createTotpEnabledMember() {
@@ -222,6 +227,7 @@ class LocalAuthServiceTest {
                     .email("google@example.com")
                     .provider(MemberProvider.GOOGLE)
                     .build();
+            ReflectionTestUtils.setField(googleMember, "id", 2L);
 
             LocalLoginRequest request = new LocalLoginRequest("googleuser", "pass", null);
 
@@ -253,6 +259,7 @@ class LocalAuthServiceTest {
                     .password(null)
                     .provider(MemberProvider.LOCAL)
                     .build();
+            ReflectionTestUtils.setField(member, "id", 3L);
 
             LocalLoginRequest request = new LocalLoginRequest("nullpw", "anypass", null);
 

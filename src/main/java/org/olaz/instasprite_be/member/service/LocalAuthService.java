@@ -15,6 +15,7 @@ import org.olaz.instasprite_be.member.exception.TotpRequiredException;
 import org.olaz.instasprite_be.member.exception.UsernameAlreadyExistException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,10 @@ public class LocalAuthService {
     private final JwtUtil jwtUtil;
     private final TotpService totpService;
     private final EmailVerificationService emailVerificationService;
+    private final TokenStoreService tokenStoreService;
+    
+    @Value("${jwt.refresh-token-expires}")
+    private long refreshTokenValidity;
 
     @Transactional
     public void register(LocalRegisterRequest request) {
@@ -81,6 +86,8 @@ public class LocalAuthService {
         }
 
         JwtDto tokens = jwtUtil.generateTokenDto(member);
+        
+        tokenStoreService.saveRefreshToken(member.getId().toString(), tokens.getRefreshToken(), refreshTokenValidity);
 
         return JwtDto.builder()
                 .type(tokens.getType())

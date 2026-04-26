@@ -14,6 +14,8 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+import org.olaz.instasprite_be.global.util.CacheKey;
+
 @Configuration
 @EnableCaching
 public class RedisConfig {
@@ -30,10 +32,12 @@ public class RedisConfig {
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
-                .withCacheConfiguration("profiles",
+                .withCacheConfiguration(CacheKey.PROFILES,
                         defaultConfig.entryTtl(Duration.ofMinutes(15)))
-                .withCacheConfiguration("feeds",
-                        defaultConfig.entryTtl(Duration.ofMinutes(5)))
+                .withCacheConfiguration(CacheKey.PUBLIC_FEED,
+                        defaultConfig.entryTtl(Duration.ofMinutes(1)))
+                .withCacheConfiguration(CacheKey.FOLLOW_COUNTS,
+                        defaultConfig.entryTtl(Duration.ofMinutes(30)))
                 .build();
     }
 
