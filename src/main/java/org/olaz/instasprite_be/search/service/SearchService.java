@@ -27,6 +27,17 @@ public class SearchService {
 		final String query = rawQuery.trim();
 		final Pageable pageable = PageRequest.of(page, size, Sort.Direction.DESC, "id");
 
+		if (query.startsWith("#")) {
+			final String tag = query.substring(1);
+			if (tag.length() < 2) {
+				throw new org.olaz.instasprite_be.global.error.exception.InvalidInputException(
+					java.util.List.of(new org.olaz.instasprite_be.global.error.ErrorResponse.FieldError("q", query, "Search query for hashtag must have at least 2 characters after '#'."))
+				);
+			}
+			final Page<PostDto> posts = postService.getPostsByHashtag(tag, page, size);
+			return SearchResponse.hashtags(posts, tag);
+		}
+
 		if (query.startsWith("@")) {
 			final String username = query.substring(1);
 			if (username.length() < 2) {

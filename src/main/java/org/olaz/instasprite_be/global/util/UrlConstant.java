@@ -105,15 +105,11 @@ public class UrlConstant {
     // ============================================
     // HASHTAGS URLs
     // ============================================
-//    public static final String HASHTAGS = "/hashtags";
-//    public static final String HASHTAGS_FOLLOW_PATH = "/follow";                               // POST - follow, DELETE - unfollow (relative path)
-//    public static final String HASHTAGS_NAME_PATH = "/{hashtag}";                              // GET - hashtag profile (relative path)
-//    public static final String HASHTAGS_NAME_WITHOUT_PATH = "/{hashtag}/without";              // GET - hashtag profile without login (relative path)
-//
-//    // Full paths (for reference)
-//    public static final String HASHTAGS_FOLLOW = HASHTAGS + HASHTAGS_FOLLOW_PATH;              // POST - follow, DELETE - unfollow hashtag (uses @RequestParam)
-//    public static final String HASHTAGS_NAME = HASHTAGS + HASHTAGS_NAME_PATH;                  // GET - hashtag profile
-//    public static final String HASHTAGS_NAME_WITHOUT = HASHTAGS + HASHTAGS_NAME_WITHOUT_PATH;  // GET - hashtag profile without login
+    public static final String HASHTAGS = "/hashtags";
+    public static final String HASHTAGS_NAME_PATH = "/{hashtag}";
+    public static final String HASHTAGS_NAME_WITHOUT_PATH = "/{hashtag}/without";
+    public static final String POST_HASHTAGS_PATH = "/hashtags";
+    public static final String POST_HASHTAGS_WITHOUT_PATH = "/hashtags/without";
 
 
     // ============================================

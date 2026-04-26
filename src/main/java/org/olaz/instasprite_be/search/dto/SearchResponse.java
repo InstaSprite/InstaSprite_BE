@@ -17,6 +17,7 @@ public class SearchResponse {
 	private SearchType type;
 	private List<MemberDto> members;
 	private List<PostDto> posts;
+	private String hashtag;
 	private long totalCount;
 	private boolean hasNext;
 	private int page;
@@ -27,6 +28,7 @@ public class SearchResponse {
 			SearchType.MEMBER, 
 			memberPage.getContent(), 
 			List.of(),
+			null,
 			memberPage.getTotalElements(),
 			memberPage.hasNext(),
 			memberPage.getNumber(),
@@ -39,6 +41,20 @@ public class SearchResponse {
 			SearchType.POST, 
 			List.of(), 
 			postPage.getContent(),
+			null,
+			postPage.getTotalElements(),
+			postPage.hasNext(),
+			postPage.getNumber(),
+			postPage.getSize()
+		);
+	}
+
+	public static SearchResponse hashtags(Page<PostDto> postPage, String hashtag) {
+		return new SearchResponse(
+			SearchType.HASHTAG,
+			List.of(),
+			postPage.getContent(),
+			hashtag,
 			postPage.getTotalElements(),
 			postPage.hasNext(),
 			postPage.getNumber(),

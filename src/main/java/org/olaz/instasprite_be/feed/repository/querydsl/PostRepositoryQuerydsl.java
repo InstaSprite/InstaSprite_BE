@@ -28,4 +28,6 @@ public interface PostRepositoryQuerydsl {
 
 	Page<PostDto> searchPostDtoByContentContains(String content, Pageable pageable, Long memberId);
 
+	Page<PostDto> findPostDtoPageWithoutLoginByPostIdIn(Pageable pageable, List<Long> postIds);
+
 }

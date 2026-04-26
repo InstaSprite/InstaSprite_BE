@@ -304,4 +304,30 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 		return Optional.ofNullable(postDto);
 	}
 
+	@Override
+	public Page<PostDto> findPostDtoPageWithoutLoginByPostIdIn(Pageable pageable, List<Long> postIds) {
+		final List<PostDto> postDtos = queryFactory
+			.select(new QPostDto(
+				post.id,
+				post.content,
+				post.uploadDate,
+				post.member,
+				post.comments.size(),
+				post.postLikes.size(),
+				post.commentFlag
+			))
+			.from(post)
+			.innerJoin(post.member, member)
+			.where(post.id.in(postIds))
+			.orderBy(post.id.desc())
+			.fetch();
+
+		final long total = queryFactory
+			.selectFrom(post)
+			.where(post.id.in(postIds))
+			.fetchCount();
+
+		return new PageImpl<>(postDtos, pageable, total);
+	}
+
 }

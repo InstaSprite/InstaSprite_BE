@@ -74,6 +74,7 @@ public class PostService {
 	private final FollowService followService;
 	private final StringExtractUtil stringExtractUtil;
 	private final EventPublisher eventPublisher;
+	private final org.olaz.instasprite_be.hashtag.service.HashtagService hashtagService;
 
 	@Transactional
 	public PostUploadResponse upload(PostUploadRequest request) {
@@ -275,22 +276,29 @@ public class PostService {
 // Removed bookmark methods
 
 
-//	public Page<PostDto> getHashTagPosts(int page, int size, String name) {
-//		final Pageable pageable = PageRequest.of(page, size, Sort.Direction.DESC, "id");
-//		return hashtagRepository.findByName(name)
-//			.map(hashtag -> {
-//				final List<Long> postIds = hashtagPostRepository.findAllWithPostByHashtagId(pageable, hashtag.getId())
-//					.stream()
-//					.map(hashtagPost -> hashtagPost.getPost().getId())
-//					.collect(toList());
-//				final Member loginMember = authUtil.getLoginMember();
-//				final Page<PostDto> postDtoPage = postRepository.findPostDtoPageByMemberIdAndPostIdIn(pageable,
-//					loginMember.getId(), postIds);
-//				setContents(loginMember, postDtoPage.getContent());
-//				return postDtoPage;
-//			})
-//			.orElse(new PageImpl<>(new ArrayList<>()));
-//	}
+	public Page<PostDto> getPostsByHashtag(String tagName, int page, int size) {
+		final List<Long> postIds = hashtagService.getPostIdsByHashtag(tagName, page, size);
+		if (postIds.isEmpty()) {
+			return new PageImpl<>(new ArrayList<>());
+		}
+		final Member loginMember = authUtil.getLoginMember();
+		final Pageable pageable = PageRequest.of(0, size, Sort.Direction.DESC, "id");
+		final Page<PostDto> postDtoPage = postRepository.findPostDtoPageByMemberIdAndPostIdIn(pageable,
+			loginMember.getId(), postIds);
+		setContents(loginMember, postDtoPage.getContent());
+		return postDtoPage;
+	}
+
+	public Page<PostDto> getPostsByHashtagWithoutLogin(String tagName, int page, int size) {
+		final List<Long> postIds = hashtagService.getPostIdsByHashtag(tagName, page, size);
+		if (postIds.isEmpty()) {
+			return new PageImpl<>(new ArrayList<>());
+		}
+		final Pageable pageable = PageRequest.of(0, size, Sort.Direction.DESC, "id");
+		final Page<PostDto> postDtoPage = postRepository.findPostDtoPageWithoutLoginByPostIdIn(pageable, postIds);
+		setContentWithoutLogins(postDtoPage.getContent());
+		return postDtoPage;
+	}
 
 	private void setContents(Member loginMember, List<PostDto> postDtos) {
 		final List<Long> postIds = postDtos.stream()

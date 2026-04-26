@@ -1,0 +1,29 @@
+package org.olaz.instasprite_be.hashtag.service;
+
+import org.olaz.instasprite_be.global.event.PostCreatedEvent;
+import org.olaz.instasprite_be.global.event.PostDeletedEvent;
+import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class HashtagEventListener {
+
+	private final HashtagService hashtagService;
+
+	@ApplicationModuleListener
+	void onPostCreated(PostCreatedEvent event) {
+		log.info("Hashtag processing for new post: postId={}", event.postId());
+		hashtagService.registerHashtags(event.postId(), event.content());
+	}
+
+	@ApplicationModuleListener
+	void onPostDeleted(PostDeletedEvent event) {
+		log.info("Hashtag cleanup for deleted post: postId={}", event.postId());
+		hashtagService.unregisterHashtags(event.postId(), event.content());
+	}
+}
