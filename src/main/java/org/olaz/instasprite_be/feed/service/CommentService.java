@@ -37,6 +37,7 @@ import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistExceptio
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
 import org.olaz.instasprite_be.global.event.CommentCreatedEvent;
 import org.olaz.instasprite_be.global.event.CommentLikedEvent;
+import org.olaz.instasprite_be.global.event.CommentMentionedEvent;
 import org.olaz.instasprite_be.global.event.CommentUnlikedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.StringExtractUtil;
@@ -77,6 +78,17 @@ public class CommentService {
 
 		eventPublisher.publish(new CommentCreatedEvent(
 			comment.getId(), post.getId(), post.getMember().getId(), loginMember.getId(), comment.getContent()));
+			
+		final List<String> mentionedUsernames = stringExtractUtil.extractMentions(comment.getContent());
+		if (!mentionedUsernames.isEmpty()) {
+			final List<String> existentUsernames = memberRepository.findAllByUsernameIn(mentionedUsernames).stream()
+				.map(Member::getUsername)
+				.toList();
+			if (!existentUsernames.isEmpty()) {
+				eventPublisher.publish(new CommentMentionedEvent(
+					post.getId(), comment.getId(), loginMember.getId(), existentUsernames));
+			}
+		}
 
 		final CommentDto commentDto = new CommentDto(
 			comment.getId(),

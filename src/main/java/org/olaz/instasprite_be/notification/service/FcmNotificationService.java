@@ -19,6 +19,11 @@ public class FcmNotificationService {
     private final MemberFcmTokenRepository memberFcmTokenRepository;
     private final MemberRepository memberRepository;
 
+    public void sendNotificationByToken(org.olaz.instasprite_be.notification.dto.NotificationSendDto dto) {
+        // Mock implementation for Phase 7
+        log.info("Sending FCM Notification to user {}: Title: {}, Body: {}", dto.getTargetUserId(), dto.getTitle(), dto.getBody());
+    }
+
     public void sendEmailVerified(Long memberId) {
 //        FirebaseMessaging messaging = firebaseMessagingProvider.getIfAvailable();
 //        if (messaging == null) {

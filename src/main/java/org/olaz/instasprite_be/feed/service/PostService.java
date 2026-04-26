@@ -53,6 +53,7 @@ import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
 import org.olaz.instasprite_be.global.event.PostCreatedEvent;
 import org.olaz.instasprite_be.global.event.PostDeletedEvent;
 import org.olaz.instasprite_be.global.event.PostLikedEvent;
+import org.olaz.instasprite_be.global.event.PostMentionedEvent;
 import org.olaz.instasprite_be.global.event.PostUnlikedEvent;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.util.CacheKey;
@@ -99,6 +100,17 @@ public class PostService {
 		postImageService.saveAll(post, postImages, normalizedAltTexts);
 
 		eventPublisher.publish(new PostCreatedEvent(post.getId(), loginMember.getId(), post.getContent()));
+		
+		final List<String> mentionedUsernames = stringExtractUtil.extractMentions(post.getContent());
+		if (!mentionedUsernames.isEmpty()) {
+			final List<String> existentUsernames = memberRepository.findAllByUsernameIn(mentionedUsernames).stream()
+				.map(Member::getUsername)
+				.toList();
+			if (!existentUsernames.isEmpty()) {
+				eventPublisher.publish(new PostMentionedEvent(
+					post.getId(), loginMember.getId(), existentUsernames));
+			}
+		}
 
 		return new PostUploadResponse(post.getId());
 	}

@@ -60,7 +60,7 @@ public class StringExtractUtil {
         final Matcher matcher = pattern.matcher(input);
 
         while (matcher.find()) {
-            hashtags.add(matcher.group().substring(1));
+            hashtags.add(matcher.group().substring(1).toLowerCase());
         }
 
         return new ArrayList<>(hashtags);
