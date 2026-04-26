@@ -61,16 +61,16 @@ public class PasswordResetService {
             return;
         }
 
-        // Check if user logged in with Google - not allowed to reset password
+        // Google accounts cannot reset password — return silently to prevent enumeration
         if (member.getProvider() == MemberProvider.GOOGLE) {
-            log.info("Password reset requested for Google account: {}", email);
-            throw new ProviderMismatchException();
+            log.debug("Password reset requested for Google account: {}", email);
+            return;
         }
 
-        // Check if local account but email not verified - not allowed to reset password
+        // Unverified local accounts cannot reset password — return silently to prevent enumeration
         if (member.getProvider() == MemberProvider.LOCAL && !member.isEmailVerified()) {
-            log.info("Password reset requested for LOCAL account with unverified email: {}", email);
-            throw new EmailNotVerifiedException();
+            log.debug("Password reset requested for LOCAL account with unverified email: {}", email);
+            return;
         }
 
         if (member.getEmail() == null || member.getEmail().isBlank()) {

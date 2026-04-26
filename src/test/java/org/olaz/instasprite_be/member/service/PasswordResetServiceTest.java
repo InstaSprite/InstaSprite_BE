@@ -78,23 +78,25 @@ class PasswordResetServiceTest {
     }
 
     @Test
-    @DisplayName("should throw ProviderMismatchException if Google user tries to reset")
-    void sendPasswordResetEmail_googleUser_throws() {
+    @DisplayName("should silently skip if Google user tries to reset (anti-enumeration)")
+    void sendPasswordResetEmail_googleUser_skips() {
         Member member = createMember(MemberProvider.GOOGLE, true);
         given(memberRepository.findByEmail("test@example.com")).willReturn(Optional.of(member));
 
-        assertThatThrownBy(() -> passwordResetService.sendPasswordResetEmail("test@example.com"))
-                .isInstanceOf(ProviderMismatchException.class);
+        passwordResetService.sendPasswordResetEmail("test@example.com");
+
+        verify(mailSender, never()).createMimeMessage();
     }
 
     @Test
-    @DisplayName("should throw EmailNotVerifiedException if LOCAL user email not verified")
-    void sendPasswordResetEmail_unverifiedLocalUser_throws() {
+    @DisplayName("should silently skip if LOCAL user email not verified (anti-enumeration)")
+    void sendPasswordResetEmail_unverifiedLocalUser_skips() {
         Member member = createMember(MemberProvider.LOCAL, false);
         given(memberRepository.findByEmail("test@example.com")).willReturn(Optional.of(member));
 
-        assertThatThrownBy(() -> passwordResetService.sendPasswordResetEmail("test@example.com"))
-                .isInstanceOf(EmailNotVerifiedException.class);
+        passwordResetService.sendPasswordResetEmail("test@example.com");
+
+        verify(mailSender, never()).createMimeMessage();
     }
 
     @Test

@@ -103,32 +103,9 @@ public class MemberPostService {
 		return result;
 	}
 
-//	public Page<MemberPostDto> getMemberTaggedPostDtoPage(String username, int size, int page) {
-//		final Member loginMember = authUtil.getLoginMember();
-//		final Member member = memberRepository.findByUsername(username)
-//			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
-//
-////		if (blockRepository.isBlockingOrIsBlocked(loginMember.getId(), member.getId())) {
-////			return Page.empty();
-////		}
-//
-//		final Pageable pageable = PageRequest.of(page, size);
-//		final Page<MemberPostDto> posts = memberRepository.findMemberTaggedPostDtoPageByLoginMemberIdAndTargetUsername(
-//			loginMember.getId(), username,
-//			pageable);
-//		final List<MemberPostDto> content = posts.getContent();
-//		setMemberPostImageDtos(content);
-//		setPostLikesCount(loginMember, content);
-//		return posts;
-//	}
-
 	private Page<MemberPostDto> getMemberPostDtoPage(Long memberId, String username, Pageable pageable) {
 		final Member member = memberRepository.findByUsername(username)
 			.orElseThrow(() -> new EntityNotFoundException(MEMBER_NOT_FOUND));
-
-//		if (blockRepository.isBlockingOrIsBlocked(memberId, member.getId())) {
-//			return Page.empty();
-//		}
 
 		return memberProfileRepository.findMemberPostDtoPageByLoginMemberIdAndTargetUsername(memberId, username, pageable);
 	}
