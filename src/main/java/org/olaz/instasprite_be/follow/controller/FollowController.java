@@ -21,6 +21,9 @@ import lombok.RequiredArgsConstructor;
 import org.olaz.instasprite_be.follow.dto.FollowerDto;
 import org.olaz.instasprite_be.follow.service.FollowService;
 import org.olaz.instasprite_be.global.result.ResultResponse;
+import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 
 @Tag(name = "Follow API")
 @RestController
@@ -29,6 +32,8 @@ import org.olaz.instasprite_be.global.result.ResultResponse;
 public class FollowController {
 
 	private final FollowService followService;
+	private final AuthUtil authUtil;
+	private final InMemoryRateLimiter rateLimiter;
 
 	@Operation(summary = "Follow a user")
 	@ApiResponses({
@@ -45,6 +50,10 @@ public class FollowController {
 			@Parameter(description = "Username of the account to follow", required = true, example = "dlwlrma")
 			@PathVariable("followMemberUsername") @Validated
 			@NotBlank(message = "Username is required") String followMemberUsername) {
+		rateLimiter.consumeOrThrow(
+			"follow:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.FOLLOW_CAPACITY,
+			RateLimitPolicy.FOLLOW_REFILL, 1);
 		final boolean success = followService.follow(followMemberUsername);
 		if (success) {
 			return ResponseEntity.ok(ResultResponse.of(FOLLOW_SUCCESS, success));
@@ -68,6 +77,10 @@ public class FollowController {
 			@Parameter(description = "Username of the account to unfollow", required = true, example = "dlwlrma")
 			@PathVariable("followMemberUsername") @Validated
 			@NotBlank(message = "Username is required") String followMemberUsername) {
+		rateLimiter.consumeOrThrow(
+			"follow:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.FOLLOW_CAPACITY,
+			RateLimitPolicy.FOLLOW_REFILL, 1);
 		final boolean success = followService.unfollow(followMemberUsername);
 
 		return ResponseEntity.ok(ResultResponse.of(UNFOLLOW_SUCCESS, success));

@@ -36,6 +36,9 @@ import org.olaz.instasprite_be.feed.service.BookmarkService;
 import org.olaz.instasprite_be.feed.service.PostService;
 import org.olaz.instasprite_be.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.global.result.ResultResponse;
+import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 
 @Tag(name = "Post API")
 @RestController
@@ -47,6 +50,8 @@ public class PostController {
 
 	private final PostService postService;
 	private final BookmarkService bookmarkService;
+	private final AuthUtil authUtil;
+	private final InMemoryRateLimiter rateLimiter;
 
 	@Operation(summary = "Upload post")
 	@ApiResponses({
@@ -58,6 +63,10 @@ public class PostController {
 	})
 	@PostMapping
 	public ResponseEntity<ResultResponse> uploadPost(@Valid @ModelAttribute PostUploadRequest request) {
+		rateLimiter.consumeOrThrow(
+			"post:upload:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.POST_UPLOAD_CAPACITY,
+			RateLimitPolicy.POST_UPLOAD_REFILL, 1);
 		final PostUploadResponse response = postService.upload(request);
 
 		return ResponseEntity.ok(ResultResponse.of(CREATE_POST_SUCCESS, response));
@@ -210,6 +219,10 @@ public class PostController {
 	@PostMapping(POST_LIKE_PATH)
 	public ResponseEntity<ResultResponse> likePost(
 			@Parameter(description = "Post PK", example = "1", required = true) @RequestParam Long postId) {
+		rateLimiter.consumeOrThrow(
+			"post:like:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.LIKE_CAPACITY,
+			RateLimitPolicy.LIKE_REFILL, 1);
 		postService.likePost(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(LIKE_POST_SUCCESS));
@@ -227,6 +240,10 @@ public class PostController {
 	@DeleteMapping(POST_LIKE_PATH)
 	public ResponseEntity<ResultResponse> unlikePost(
 			@Parameter(description = "Post PK", example = "1", required = true) @RequestParam Long postId) {
+		rateLimiter.consumeOrThrow(
+			"post:like:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.LIKE_CAPACITY,
+			RateLimitPolicy.LIKE_REFILL, 1);
 		postService.unlikePost(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(UNLIKE_POST_SUCCESS));

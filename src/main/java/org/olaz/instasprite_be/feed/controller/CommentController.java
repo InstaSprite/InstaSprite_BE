@@ -29,6 +29,9 @@ import org.olaz.instasprite_be.feed.dto.CommentUploadResponse;
 import org.olaz.instasprite_be.feed.service.CommentService;
 import org.olaz.instasprite_be.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.global.result.ResultResponse;
+import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 
 @Tag(name = "Comment API")
 @RestController
@@ -37,6 +40,8 @@ import org.olaz.instasprite_be.global.result.ResultResponse;
 public class CommentController {
 
 	private final CommentService commentService;
+	private final AuthUtil authUtil;
+	private final InMemoryRateLimiter rateLimiter;
 
 	@Operation(summary = "Upload comment", description = "For parentId, enter 0 for comments, or the parent comment PK for replies.")
 	@ApiResponses({
@@ -49,6 +54,10 @@ public class CommentController {
 	})
 	@PostMapping
 	public ResponseEntity<ResultResponse> createComment(@Valid @RequestBody CommentUploadRequest request) {
+		rateLimiter.consumeOrThrow(
+			"comment:create:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.COMMENT_CREATE_CAPACITY,
+			RateLimitPolicy.COMMENT_CREATE_REFILL, 1);
 		final CommentUploadResponse response = commentService.uploadComment(request);
 
 		return ResponseEntity.ok(ResultResponse.of(CREATE_COMMENT_SUCCESS, response));
@@ -118,6 +127,10 @@ public class CommentController {
 	@PostMapping(COMMENT_LIKE_PATH)
 	public ResponseEntity<ResultResponse> likeComment(
 			@Parameter(description = "Comment PK", example = "1", required = true) @RequestParam Long commentId) {
+		rateLimiter.consumeOrThrow(
+			"comment:like:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.LIKE_CAPACITY,
+			RateLimitPolicy.LIKE_REFILL, 1);
 		commentService.likeComment(commentId);
 
 		return ResponseEntity.ok(ResultResponse.of(LIKE_COMMENT_SUCCESS));
@@ -135,6 +148,10 @@ public class CommentController {
 	@DeleteMapping(COMMENT_LIKE_PATH)
 	public ResponseEntity<ResultResponse> unlikeComment(
 			@Parameter(description = "Comment PK", example = "1", required = true) @RequestParam Long commentId) {
+		rateLimiter.consumeOrThrow(
+			"comment:like:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.LIKE_CAPACITY,
+			RateLimitPolicy.LIKE_REFILL, 1);
 		commentService.unlikeComment(commentId);
 
 		return ResponseEntity.ok(ResultResponse.of(UNLIKE_COMMENT_SUCCESS));

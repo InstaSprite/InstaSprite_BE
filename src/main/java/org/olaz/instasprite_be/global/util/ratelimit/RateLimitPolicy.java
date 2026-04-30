@@ -23,6 +23,26 @@ public final class RateLimitPolicy {
     // Email Verification Resend
     public static final long EMAIL_RESEND_CAPACITY = 1;
     public static final Duration EMAIL_RESEND_REFILL = Duration.ofMinutes(1);
+
+    // Post Upload
+    public static final long POST_UPLOAD_CAPACITY = 10;
+    public static final Duration POST_UPLOAD_REFILL = Duration.ofHours(1);
+
+    // Post / Comment Like
+    public static final long LIKE_CAPACITY = 60;
+    public static final Duration LIKE_REFILL = Duration.ofMinutes(1);
+
+    // Comment Create
+    public static final long COMMENT_CREATE_CAPACITY = 30;
+    public static final Duration COMMENT_CREATE_REFILL = Duration.ofMinutes(1);
+
+    // Follow / Unfollow
+    public static final long FOLLOW_CAPACITY = 60;
+    public static final Duration FOLLOW_REFILL = Duration.ofHours(1);
+
+    // Search
+    public static final long SEARCH_CAPACITY = 30;
+    public static final Duration SEARCH_REFILL = Duration.ofMinutes(1);
 }
 
 

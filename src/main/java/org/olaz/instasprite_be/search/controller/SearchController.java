@@ -25,6 +25,9 @@ import lombok.RequiredArgsConstructor;
 import org.olaz.instasprite_be.search.dto.SearchResponse;
 import org.olaz.instasprite_be.search.service.SearchService;
 import org.olaz.instasprite_be.global.result.ResultResponse;
+import org.olaz.instasprite_be.global.util.AuthUtil;
+import org.olaz.instasprite_be.global.util.ratelimit.InMemoryRateLimiter;
+import org.olaz.instasprite_be.global.util.ratelimit.RateLimitPolicy;
 
 @Tag(name = "Search API")
 @RestController
@@ -34,6 +37,8 @@ import org.olaz.instasprite_be.global.result.ResultResponse;
 public class SearchController {
 
 	private final SearchService searchService;
+	private final AuthUtil authUtil;
+	private final InMemoryRateLimiter rateLimiter;
 
 	@Operation(summary = "Unified search")
 	@ApiResponses({
@@ -51,6 +56,10 @@ public class SearchController {
 		@RequestParam(defaultValue = "10") int size
 	) {
 		final int zeroBasedPage = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
+		rateLimiter.consumeOrThrow(
+			"search:" + authUtil.getLoginMemberId(),
+			RateLimitPolicy.SEARCH_CAPACITY,
+			RateLimitPolicy.SEARCH_REFILL, 1);
 		final SearchResponse response = searchService.search(query, zeroBasedPage, size);
 		return ResponseEntity.ok(ResultResponse.of(SEARCH_SUCCESS, response));
 	}
