@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.olaz.instasprite_be.feed.dto.MemberPostDto;
 import org.olaz.instasprite_be.feed.dto.PostImageDto;
 import org.olaz.instasprite_be.feed.repository.PostImageRepository;
-import org.olaz.instasprite_be.feed.service.PostService;
+import org.olaz.instasprite_be.feed.service.PostLikeService;
 import org.olaz.instasprite_be.feed.entity.Post;
 import org.olaz.instasprite_be.feed.repository.PostRepository;
 import org.olaz.instasprite_be.follow.dto.FollowDto;
@@ -48,7 +48,7 @@ public class MemberPostService {
 	private final FollowRepository followRepository;
 	private final PostRepository postRepository;
 	private final PostImageRepository postImageRepository;
-	private final PostService postService;
+	private final PostLikeService postLikeService;
 
 	public Page<MemberPostDto> getMemberPostDtoPageWithoutLogin(String username, int size, int page) {
 		final Pageable pageable = PageRequest.of(page, size);
@@ -113,7 +113,7 @@ public class MemberPostService {
 	private void setPostLikesCount(Member loginMember, List<MemberPostDto> content) {
 		content.forEach(post -> {
 			if (loginMember != null && !post.getMember().getId().equals(loginMember.getId())) {
-				final int count = postService.countOfFollowingsFromPostLikes(post.getPostId(), loginMember);
+				final int count = postLikeService.countOfFollowingsFromPostLikes(post.getPostId(), loginMember);
 				post.setPostLikesCount(count);
 			} else if (post.isPostLikeFlag()) {
 				post.setPostLikesCount(post.getPostLikesCount() + 1);

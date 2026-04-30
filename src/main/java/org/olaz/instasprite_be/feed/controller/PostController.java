@@ -33,6 +33,8 @@ import org.olaz.instasprite_be.feed.dto.PostDto;
 import org.olaz.instasprite_be.feed.dto.PostUploadRequest;
 import org.olaz.instasprite_be.feed.dto.PostUploadResponse;
 import org.olaz.instasprite_be.feed.service.BookmarkService;
+import org.olaz.instasprite_be.feed.service.PostFeedService;
+import org.olaz.instasprite_be.feed.service.PostLikeService;
 import org.olaz.instasprite_be.feed.service.PostService;
 import org.olaz.instasprite_be.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.global.result.ResultResponse;
@@ -49,6 +51,8 @@ public class PostController {
 	private static final int BASE_POST_SIZE = 10;
 
 	private final PostService postService;
+	private final PostFeedService postFeedService;
+	private final PostLikeService postLikeService;
 	private final BookmarkService bookmarkService;
 	private final AuthUtil authUtil;
 	private final InMemoryRateLimiter rateLimiter;
@@ -82,7 +86,7 @@ public class PostController {
 	@GetMapping
 	public ResponseEntity<ResultResponse> getPostPage(
 			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
-		final CursorPageResponse<PostDto> response = postService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
+		final CursorPageResponse<PostDto> response = postFeedService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_PAGE_SUCCESS, response));
 	}
@@ -94,7 +98,7 @@ public class PostController {
 	})
 	@GetMapping(POST_RECENT_PATH)
 	public ResponseEntity<ResultResponse> getRecent10Posts() {
-		final List<PostDto> postList = postService.getPostDtoPageForAllUsers(BASE_POST_SIZE, BASE_PAGE_NUMBER).getContent();
+		final List<PostDto> postList = postFeedService.getPostDtoPageForAllUsers(BASE_POST_SIZE, BASE_PAGE_NUMBER).getContent();
 
 		return ResponseEntity.ok(ResultResponse.of(GET_RECENT_POSTS_SUCCESS, postList));
 	}
@@ -109,7 +113,7 @@ public class PostController {
 	@GetMapping(POST_RECENT_PATH + "/page")
 	public ResponseEntity<ResultResponse> getRecentPostsPage(
 			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
-		final CursorPageResponse<PostDto> response = postService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
+		final CursorPageResponse<PostDto> response = postFeedService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_RECENT_POSTS_SUCCESS, response));
 	}
@@ -123,7 +127,7 @@ public class PostController {
 	@GetMapping(POST_RECENT_PATH + "/page/without")
 	public ResponseEntity<ResultResponse> getRecentPostsPageWithoutLogin(
 			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
-		final CursorPageResponse<PostDto> response = postService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
+		final CursorPageResponse<PostDto> response = postFeedService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_RECENT_POSTS_SUCCESS, response));
 	}
@@ -137,7 +141,7 @@ public class PostController {
 	@GetMapping("/without")
 	public ResponseEntity<ResultResponse> getPostPageWithoutLogin(
 			@Parameter(description = "Cursor (post ID) for pagination", example = "100", required = false) @RequestParam(required = false) Long cursor) {
-		final CursorPageResponse<PostDto> response = postService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
+		final CursorPageResponse<PostDto> response = postFeedService.getPostDtoWithoutLoginWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_PAGE_SUCCESS, response));
 	}
@@ -187,7 +191,7 @@ public class PostController {
 	@GetMapping(POST_ID_PATH)
 	public ResponseEntity<ResultResponse> getPost(
 			@Parameter(description = "Post PK", example = "1", required = true) @PathVariable Long postId) {
-		final PostDto response = postService.getPostDto(postId);
+		final PostDto response = postFeedService.getPostDto(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_SUCCESS, response));
 	}
@@ -202,7 +206,7 @@ public class PostController {
 	@GetMapping(POST_ID_WITHOUT_PATH)
 	public ResponseEntity<ResultResponse> getPostWithoutLogin(
 			@Parameter(description = "Post PK", example = "1", required = true) @PathVariable Long postId) {
-		final PostDto response = postService.getPostDtoWithoutLogin(postId);
+		final PostDto response = postFeedService.getPostDtoWithoutLogin(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_SUCCESS, response));
 	}
@@ -223,7 +227,7 @@ public class PostController {
 			"post:like:" + authUtil.getLoginMemberId(),
 			RateLimitPolicy.LIKE_CAPACITY,
 			RateLimitPolicy.LIKE_REFILL, 1);
-		postService.likePost(postId);
+		postLikeService.likePost(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(LIKE_POST_SUCCESS));
 	}
@@ -244,7 +248,7 @@ public class PostController {
 			"post:like:" + authUtil.getLoginMemberId(),
 			RateLimitPolicy.LIKE_CAPACITY,
 			RateLimitPolicy.LIKE_REFILL, 1);
-		postService.unlikePost(postId);
+		postLikeService.unlikePost(postId);
 
 		return ResponseEntity.ok(ResultResponse.of(UNLIKE_POST_SUCCESS));
 	}
@@ -263,7 +267,7 @@ public class PostController {
 		@Parameter(description = "Page number", example = "1", required = true) @RequestParam int page,
 		@Parameter(description = "Items per page", example = "10", required = true) @RequestParam int size) {
 		page = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
-		final Page<LikeMemberDto> response = postService.getPostLikeMembersDtoPage(postId, page, size);
+		final Page<LikeMemberDto> response = postLikeService.getPostLikeMembersDtoPage(postId, page, size);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_LIKES_SUCCESS, response));
 	}
@@ -317,7 +321,7 @@ public class PostController {
 			@Parameter(description = "Hashtag", example = "#pixelart", required = true) @NotBlank(message = "hashtag is required.") @RequestParam String hashtag) {
 		page = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
 		final String tag = hashtag.startsWith("#") ? hashtag.substring(1) : hashtag;
-		final Page<PostDto> response = postService.getPostsByHashtag(tag, page, size);
+		final Page<PostDto> response = postFeedService.getPostsByHashtag(tag, page, size);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_HASHTAG_POSTS_SUCCESS, response));
 	}
@@ -336,7 +340,7 @@ public class PostController {
 			@Parameter(description = "Hashtag", example = "#pixelart", required = true) @NotBlank(message = "hashtag is required.") @RequestParam String hashtag) {
 		page = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
 		final String tag = hashtag.startsWith("#") ? hashtag.substring(1) : hashtag;
-		final Page<PostDto> response = postService.getPostsByHashtagWithoutLogin(tag, page, size);
+		final Page<PostDto> response = postFeedService.getPostsByHashtagWithoutLogin(tag, page, size);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_HASHTAG_POSTS_SUCCESS, response));
 	}
@@ -349,7 +353,7 @@ public class PostController {
 	})
 	@GetMapping("/most-liked")
 	public ResponseEntity<ResultResponse> getMostLikedPost() {
-		final PostDto response = postService.getMostLikedPostDto();
+		final PostDto response = postFeedService.getMostLikedPostDto();
 
 		return ResponseEntity.ok(ResultResponse.of(MOST_LIKED_POSTS_SUCCESS, response));
 	}

@@ -21,7 +21,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
 import org.olaz.instasprite_be.feed.dto.PostDto;
-import org.olaz.instasprite_be.feed.service.PostService;
+import org.olaz.instasprite_be.feed.service.PostFeedService;
 import org.olaz.instasprite_be.member.dto.MemberDto;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.search.dto.SearchResponse;
@@ -34,7 +34,7 @@ class SearchServiceTest {
     private SearchService searchService;
 
     @Mock private MemberRepository memberRepository;
-    @Mock private PostService postService;
+    @Mock private PostFeedService postFeedService;
 
     @Test
     @DisplayName("should search members when query starts with @")
@@ -47,19 +47,19 @@ class SearchServiceTest {
 
         assertThat(response).isNotNull();
         verify(memberRepository).searchMemberDtoByUsernameContains(anyString(), any(Pageable.class));
-        verify(postService, never()).searchPostsByContent(anyString(), anyInt(), anyInt());
+        verify(postFeedService, never()).searchPostsByContent(anyString(), anyInt(), anyInt());
     }
 
     @Test
     @DisplayName("should search posts when query does not start with @")
     void search_byContent_returnsPosts() {
         Page<PostDto> postPage = new PageImpl<>(List.of());
-        given(postService.searchPostsByContent("sunset", 0, 10)).willReturn(postPage);
+        given(postFeedService.searchPostsByContent("sunset", 0, 10)).willReturn(postPage);
 
         SearchResponse response = searchService.search("sunset", 0, 10);
 
         assertThat(response).isNotNull();
-        verify(postService).searchPostsByContent("sunset", 0, 10);
+        verify(postFeedService).searchPostsByContent("sunset", 0, 10);
         verify(memberRepository, never()).searchMemberDtoByUsernameContains(anyString(), any(Pageable.class));
     }
 
@@ -67,11 +67,11 @@ class SearchServiceTest {
     @DisplayName("should trim query whitespace")
     void search_trims_whitespace() {
         Page<PostDto> postPage = new PageImpl<>(List.of());
-        given(postService.searchPostsByContent("hello", 0, 10)).willReturn(postPage);
+        given(postFeedService.searchPostsByContent("hello", 0, 10)).willReturn(postPage);
 
         searchService.search("  hello  ", 0, 10);
 
-        verify(postService).searchPostsByContent("hello", 0, 10);
+        verify(postFeedService).searchPostsByContent("hello", 0, 10);
     }
 
     @Test

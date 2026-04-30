@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import org.olaz.instasprite_be.feed.dto.PostDto;
-import org.olaz.instasprite_be.feed.service.PostService;
+import org.olaz.instasprite_be.feed.service.PostFeedService;
 import org.olaz.instasprite_be.member.dto.MemberDto;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.search.dto.SearchResponse;
@@ -21,7 +21,7 @@ import org.olaz.instasprite_be.search.dto.SearchResponse;
 public class SearchService {
 
 	private final MemberRepository memberRepository;
-	private final PostService postService;
+	private final PostFeedService postFeedService;
 
 	public SearchResponse search(String rawQuery, int page, int size) {
 		final String query = rawQuery.trim();
@@ -34,7 +34,7 @@ public class SearchService {
 					java.util.List.of(new org.olaz.instasprite_be.global.error.ErrorResponse.FieldError("q", query, "Search query for hashtag must have at least 2 characters after '#'."))
 				);
 			}
-			final Page<PostDto> posts = postService.getPostsByHashtag(tag, page, size);
+			final Page<PostDto> posts = postFeedService.getPostsByHashtag(tag, page, size);
 			return SearchResponse.hashtags(posts, tag);
 		}
 
@@ -55,7 +55,7 @@ public class SearchService {
 			);
 		}
 
-		final Page<PostDto> posts = postService.searchPostsByContent(query, page, size);
+		final Page<PostDto> posts = postFeedService.searchPostsByContent(query, page, size);
 		return SearchResponse.posts(posts);
 	}
 }

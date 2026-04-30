@@ -23,7 +23,7 @@ import org.olaz.instasprite_be.feed.dto.PostImageDto;
 import org.olaz.instasprite_be.feed.entity.Post;
 import org.olaz.instasprite_be.feed.repository.PostImageRepository;
 import org.olaz.instasprite_be.feed.repository.PostRepository;
-import org.olaz.instasprite_be.feed.service.PostService;
+import org.olaz.instasprite_be.feed.service.PostLikeService;
 import org.olaz.instasprite_be.follow.dto.FollowDto;
 import org.olaz.instasprite_be.follow.repository.FollowRepository;
 import org.olaz.instasprite_be.member.dto.MiniProfileResponse;
@@ -49,7 +49,7 @@ class MemberPostServiceTest {
     @Mock private FollowRepository followRepository;
     @Mock private PostRepository postRepository;
     @Mock private PostImageRepository postImageRepository;
-    @Mock private PostService postService;
+    @Mock private PostLikeService postLikeService;
 
     @InjectMocks
     private MemberPostService memberPostService;
