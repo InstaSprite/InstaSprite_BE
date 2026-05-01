@@ -41,6 +41,10 @@ public class InMemoryRateLimiter {
         cleanupOccasionally(nowMs);
     }
 
+    public void clear() {
+        buckets.clear();
+    }
+
     private volatile long lastCleanupMs = 0;
 
     private void cleanupOccasionally(long nowMs) {

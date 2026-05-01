@@ -44,7 +44,7 @@ public class FollowService {
 
 	@Transactional
 	@Caching(evict = {
-		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() + ':followings'"),
+		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "@authUtil.getLoginMember().getUsername() + ':followings'"),
 		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "#followMemberUsername + ':followers'")
 	})
 	public boolean follow(String followMemberUsername) {
@@ -71,7 +71,7 @@ public class FollowService {
 
 	@Transactional
 	@Caching(evict = {
-		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() + ':followings'"),
+		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "@authUtil.getLoginMember().getUsername() + ':followings'"),
 		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "#followMemberUsername + ':followers'")
 	})
 	public boolean unfollow(String followMemberUsername) {
@@ -91,7 +91,7 @@ public class FollowService {
 
 	@Transactional
 	@Caching(evict = {
-		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName() + ':followers'"),
+		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "@authUtil.getLoginMember().getUsername() + ':followers'"),
 		@CacheEvict(value = CacheKey.FOLLOW_COUNTS, key = "#followMemberUsername + ':followings'")
 	})
 	public boolean deleteFollower(String followMemberUsername) {
