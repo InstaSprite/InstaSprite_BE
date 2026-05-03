@@ -7,10 +7,13 @@ import lombok.Getter;
 
 import org.olaz.instasprite_be.member.entity.Member;
 
+import lombok.NoArgsConstructor;
+
 @Schema(description = "Top menu user profile model")
 @Getter
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class MenuMemberProfile {
 
 	@Schema(description = "User ID (Primary Key)", example = "1")

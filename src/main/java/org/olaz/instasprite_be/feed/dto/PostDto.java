@@ -6,6 +6,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
+
 import com.querydsl.core.annotations.QueryProjection;
 
 import lombok.AccessLevel;
@@ -28,7 +33,11 @@ public class PostDto {
     private List<String> hashtagsOfContent = new ArrayList<>();
 	@Setter
     private List<PostImageDto> postImages = new ArrayList<>();
+	
+	@JsonSerialize(using = LocalDateTimeSerializer.class)
+	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
 	private LocalDateTime postUploadDate;
+	
 	private MemberDto member;
 	private long postCommentsCount;
 	@Setter
