@@ -15,5 +15,7 @@ public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
 
 	List<Hashtag> findAllByIdIn(Collection<Long> ids);
 
+	List<Hashtag> findTop10ByOrderByCountDesc();
+
 	Optional<Hashtag> findByName(String name);
 }

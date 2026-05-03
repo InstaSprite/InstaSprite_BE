@@ -22,6 +22,7 @@ import org.springframework.data.domain.Pageable;
 
 import org.olaz.instasprite_be.feed.dto.PostDto;
 import org.olaz.instasprite_be.feed.service.PostFeedService;
+import org.olaz.instasprite_be.hashtag.repository.HashtagRepository;
 import org.olaz.instasprite_be.member.dto.MemberDto;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.search.dto.SearchResponse;
@@ -35,6 +36,7 @@ class SearchServiceTest {
 
     @Mock private MemberRepository memberRepository;
     @Mock private PostFeedService postFeedService;
+    @Mock private HashtagRepository hashtagRepository;
 
     @Test
     @DisplayName("should search members when query starts with @")
@@ -86,5 +88,27 @@ class SearchServiceTest {
     void search_postTooShort_throws() {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> searchService.search("a", 0, 10))
             .isInstanceOf(org.olaz.instasprite_be.global.error.exception.InvalidInputException.class);
+    }
+
+    @Test
+    @DisplayName("should return trending posts from PostFeedService")
+    void getTrendingPosts_returnsPosts() {
+        PostDto mockPost = org.mockito.Mockito.mock(PostDto.class);
+        given(postFeedService.getTrendingPosts(15)).willReturn(List.of(mockPost));
+
+        var result = searchService.getTrendingPosts();
+
+        assertThat(result).hasSize(1);
+        verify(postFeedService).getTrendingPosts(15);
+    }
+
+    @Test
+    @DisplayName("should return empty list when no posts exist for trending")
+    void getTrendingPosts_empty() {
+        given(postFeedService.getTrendingPosts(15)).willReturn(List.of());
+
+        var result = searchService.getTrendingPosts();
+
+        assertThat(result).isEmpty();
     }
 }

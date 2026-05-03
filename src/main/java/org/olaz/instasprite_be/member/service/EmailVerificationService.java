@@ -83,8 +83,8 @@ public class EmailVerificationService {
             helper.setText(html, true);
             mailSender.send(mime);
         } catch (Exception e) {
-            log.error("Failed to send verification email to {}", member.getEmail(), e);
-            throw new EmailSendFailException();
+            log.warn("Failed to send verification email to {}. Registration will proceed, but user must verify later. Error: {}", member.getEmail(), e.getMessage());
+            // We do not throw EmailSendFailException here to avoid rolling back the user registration.
         }
     }
 

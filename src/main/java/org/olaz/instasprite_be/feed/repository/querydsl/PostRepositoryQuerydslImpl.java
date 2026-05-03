@@ -329,5 +329,26 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 
 		return new PageImpl<>(postDtos, pageable, total);
 	}
+	@Override
+	public List<PostDto> findTopPostDtosByLikeCount(int limit) {
+		return queryFactory
+			.select(new QPostDto(
+				post.id,
+				post.content,
+				post.uploadDate,
+				post.member,
+				post.comments.size(),
+				post.postLikes.size(),
+				Expressions.constant(false),
+				Expressions.constant(false),
+				post.commentFlag,
+				Expressions.constant(false)
+			))
+			.from(post)
+			.innerJoin(post.member, member)
+			.orderBy(post.postLikes.size().desc(), post.id.desc())
+			.limit(limit)
+			.fetch();
+	}
 
 }

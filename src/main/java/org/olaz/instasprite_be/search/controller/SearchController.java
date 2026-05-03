@@ -5,6 +5,7 @@ import static org.olaz.instasprite_be.global.util.ConstantUtils.BASE_PAGE_NUMBER
 import static org.olaz.instasprite_be.global.util.ConstantUtils.PAGE_ADJUSTMENT_VALUE;
 import static org.olaz.instasprite_be.global.util.UrlConstant.API_BASE_V1;
 import static org.olaz.instasprite_be.global.util.UrlConstant.SEARCH;
+import static org.olaz.instasprite_be.global.util.UrlConstant.SEARCH_TRENDING;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -39,6 +40,15 @@ public class SearchController {
 	private final SearchService searchService;
 	private final AuthUtil authUtil;
 	private final InMemoryRateLimiter rateLimiter;
+
+	@Operation(summary = "Get trending posts")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "SE001 - Trending posts retrieved.")
+	})
+	@GetMapping(SEARCH_TRENDING)
+	public ResponseEntity<ResultResponse> getTrendingPosts() {
+		return ResponseEntity.ok(ResultResponse.of(SEARCH_SUCCESS, searchService.getTrendingPosts()));
+	}
 
 	@Operation(summary = "Unified search")
 	@ApiResponses({

@@ -125,6 +125,12 @@ public class PostFeedService {
 		return postDto;
 	}
 
+	public List<PostDto> getTrendingPosts(int limit) {
+		final List<PostDto> postDtos = postRepository.findTopPostDtosByLikeCount(limit);
+		setContentWithoutLogins(postDtos);
+		return postDtos;
+	}
+
 	public Page<PostDto> getPostsByHashtag(String tagName, int page, int size) {
 		final List<Long> postIds = hashtagService.getPostIdsByHashtag(tagName, page, size);
 		if (postIds.isEmpty()) {

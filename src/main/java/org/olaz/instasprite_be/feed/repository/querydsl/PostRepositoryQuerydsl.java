@@ -30,4 +30,6 @@ public interface PostRepositoryQuerydsl {
 
 	Page<PostDto> findPostDtoPageWithoutLoginByPostIdIn(Pageable pageable, List<Long> postIds);
 
+	List<PostDto> findTopPostDtosByLikeCount(int limit);
+
 }

@@ -1,5 +1,7 @@
 package org.olaz.instasprite_be.search.service;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.olaz.instasprite_be.feed.dto.PostDto;
 import org.olaz.instasprite_be.feed.service.PostFeedService;
+import org.olaz.instasprite_be.hashtag.dto.HashtagDto;
+import org.olaz.instasprite_be.hashtag.repository.HashtagRepository;
 import org.olaz.instasprite_be.member.dto.MemberDto;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.search.dto.SearchResponse;
@@ -22,6 +26,13 @@ public class SearchService {
 
 	private final MemberRepository memberRepository;
 	private final PostFeedService postFeedService;
+	private final HashtagRepository hashtagRepository;
+
+	private static final int TRENDING_LIMIT = 15;
+
+	public List<PostDto> getTrendingPosts() {
+		return postFeedService.getTrendingPosts(TRENDING_LIMIT);
+	}
 
 	public SearchResponse search(String rawQuery, int page, int size) {
 		final String query = rawQuery.trim();
@@ -59,4 +70,3 @@ public class SearchService {
 		return SearchResponse.posts(posts);
 	}
 }
-
