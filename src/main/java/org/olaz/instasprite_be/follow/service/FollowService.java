@@ -81,10 +81,9 @@ public class FollowService {
 		if (memberId.equals(followMember.getId())) {
 			throw new UnfollowMyselfFailException();
 		}
-		final Follow follow = followRepository
+		followRepository
 			.findByMemberIdAndFollowMemberId(memberId, followMember.getId())
-			.orElseThrow(UnfollowFailException::new);
-		followRepository.delete(follow);
+			.ifPresent(followRepository::delete);
 
 		return true;
 	}
@@ -101,10 +100,9 @@ public class FollowService {
 		if (memberId.equals(followMember.getId())) {
 			throw new FollowerDeleteFailException();
 		}
-		final Follow follow = followRepository
+		followRepository
 			.findByMemberIdAndFollowMemberId(followMember.getId(), memberId)
-			.orElseThrow(FollowerDeleteFailException::new);
-		followRepository.delete(follow);
+			.ifPresent(followRepository::delete);
 		return true;
 	}
 
