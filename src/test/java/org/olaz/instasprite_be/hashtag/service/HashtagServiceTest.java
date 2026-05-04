@@ -46,7 +46,6 @@ class HashtagServiceTest {
 			Post post = mock(Post.class);
 			lenient().when(post.getId()).thenReturn(1L);
 			when(postRepository.findById(1L)).thenReturn(Optional.of(post));
-			when(stringExtractUtil.extractHashtags("Check out #pixelart")).thenReturn(List.of("pixelart"));
 			when(hashtagRepository.findAllByNameIn(anySet())).thenReturn(List.of());
 
 			Hashtag savedHashtag = mock(Hashtag.class);
@@ -56,7 +55,7 @@ class HashtagServiceTest {
 			when(hashtagPostRepository.findByHashtagAndPost(any(), any())).thenReturn(List.of());
 
 			// when
-			hashtagService.registerHashtags(1L, "Check out #pixelart");
+			hashtagService.registerHashtags(1L, List.of("pixelart"));
 
 			// then
 			verify(hashtagRepository).save(any(Hashtag.class));
@@ -70,7 +69,6 @@ class HashtagServiceTest {
 			Post post = mock(Post.class);
 			lenient().when(post.getId()).thenReturn(1L);
 			when(postRepository.findById(1L)).thenReturn(Optional.of(post));
-			when(stringExtractUtil.extractHashtags("Another #pixelart post")).thenReturn(List.of("pixelart"));
 
 			Hashtag existingHashtag = mock(Hashtag.class);
 			when(existingHashtag.getName()).thenReturn("pixelart");
@@ -78,7 +76,7 @@ class HashtagServiceTest {
 			when(hashtagPostRepository.findByHashtagAndPost(any(), any())).thenReturn(List.of());
 
 			// when
-			hashtagService.registerHashtags(1L, "Another #pixelart post");
+			hashtagService.registerHashtags(1L, List.of("pixelart"));
 
 			// then
 			verify(existingHashtag).upCount();
@@ -92,7 +90,6 @@ class HashtagServiceTest {
 			Post post = mock(Post.class);
 			lenient().when(post.getId()).thenReturn(1L);
 			when(postRepository.findById(1L)).thenReturn(Optional.of(post));
-			when(stringExtractUtil.extractHashtags("My #art #pixel #gamedev")).thenReturn(List.of("art", "pixel", "gamedev"));
 			when(hashtagRepository.findAllByNameIn(anySet())).thenReturn(List.of());
 
 			Hashtag newTag = mock(Hashtag.class);
@@ -100,7 +97,7 @@ class HashtagServiceTest {
 			when(hashtagPostRepository.findByHashtagAndPost(any(), any())).thenReturn(List.of());
 
 			// when
-			hashtagService.registerHashtags(1L, "My #art #pixel #gamedev");
+			hashtagService.registerHashtags(1L, List.of("art", "pixel", "gamedev"));
 
 			// then
 			verify(hashtagRepository, times(3)).save(any(Hashtag.class));
@@ -113,10 +110,10 @@ class HashtagServiceTest {
 		@DisplayName("should skip when content has no hashtags")
 		void skipsWhenNoHashtags() {
 			// given
-			when(stringExtractUtil.extractHashtags("No tags here")).thenReturn(List.of());
-
+			// no tags
+			
 			// when
-			hashtagService.registerHashtags(1L, "No tags here");
+			hashtagService.registerHashtags(1L, List.of());
 
 			// then
 			verifyNoInteractions(postRepository, hashtagRepository, hashtagPostRepository);
@@ -131,7 +128,6 @@ class HashtagServiceTest {
 		@DisplayName("should decrement count and clean up when post deleted")
 		void decrementsCountAndCleansUp() {
 			// given
-			when(stringExtractUtil.extractHashtags("Bye #pixelart")).thenReturn(List.of("pixelart"));
 
 			Hashtag hashtag = mock(Hashtag.class);
 			when(hashtag.getName()).thenReturn("pixelart");
@@ -139,7 +135,7 @@ class HashtagServiceTest {
 			when(hashtagRepository.findAllByNameIn(Set.of("pixelart"))).thenReturn(List.of(hashtag));
 
 			// when
-			hashtagService.unregisterHashtags(1L, "Bye #pixelart");
+			hashtagService.unregisterHashtags(1L, List.of("pixelart"));
 
 			// then
 			verify(hashtag).downCount();
@@ -151,7 +147,6 @@ class HashtagServiceTest {
 		@DisplayName("should delete hashtag when count reaches zero")
 		void deletesHashtagWhenCountReachesZero() {
 			// given
-			when(stringExtractUtil.extractHashtags("Last #raretag post")).thenReturn(List.of("raretag"));
 
 			Hashtag hashtag = mock(Hashtag.class);
 			when(hashtag.getName()).thenReturn("raretag");
@@ -159,7 +154,7 @@ class HashtagServiceTest {
 			when(hashtagRepository.findAllByNameIn(Set.of("raretag"))).thenReturn(List.of(hashtag));
 
 			// when
-			hashtagService.unregisterHashtags(1L, "Last #raretag post");
+			hashtagService.unregisterHashtags(1L, List.of("raretag"));
 
 			// then
 			verify(hashtagPostRepository).deleteAllByPostId(1L);

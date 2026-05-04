@@ -20,6 +20,8 @@ public interface PostRepositoryQuerydsl {
 
 	Page<PostDto> findAllPostDtoPage(Pageable pageable, Long memberId);
 
+	Page<PostDto> findAllPostDtoPageWithoutLogin(Pageable pageable);
+
 	List<PostDto> findAllPostDtoWithCursor(Long cursor, int size, Long memberId);
 
 	List<PostDto> findAllPostDtoWithoutLoginWithCursor(Long cursor, int size);

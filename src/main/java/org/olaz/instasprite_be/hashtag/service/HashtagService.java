@@ -40,8 +40,11 @@ public class HashtagService {
 	private final StringExtractUtil stringExtractUtil;
 
 	@Transactional
-	public void registerHashtags(Long postId, String content) {
-		final Set<String> names = new HashSet<>(stringExtractUtil.extractHashtags(content));
+	public void registerHashtags(Long postId, List<String> hashtags) {
+		if (hashtags == null || hashtags.isEmpty()) {
+			return;
+		}
+		final Set<String> names = new HashSet<>(hashtags);
 		if (names.isEmpty()) {
 			return;
 		}
@@ -78,8 +81,11 @@ public class HashtagService {
 	}
 
 	@Transactional
-	public void unregisterHashtags(Long postId, String content) {
-		final Set<String> names = new HashSet<>(stringExtractUtil.extractHashtags(content));
+	public void unregisterHashtags(Long postId, List<String> hashtags) {
+		if (hashtags == null || hashtags.isEmpty()) {
+			return;
+		}
+		final Set<String> names = new HashSet<>(hashtags);
 		if (names.isEmpty()) {
 			return;
 		}
@@ -109,6 +115,30 @@ public class HashtagService {
 		log.debug("Unregistered hashtags for postId={}", postId);
 	}
 
+	@Transactional
+	public void updateHashtags(Long postId, List<String> oldHashtags, List<String> newHashtags) {
+		final Set<String> oldSet = oldHashtags == null ? new HashSet<>() : new HashSet<>(oldHashtags);
+		final Set<String> newSet = newHashtags == null ? new HashSet<>() : new HashSet<>(newHashtags);
+
+		final List<String> toRemove = new ArrayList<>();
+		final List<String> toAdd = new ArrayList<>();
+
+		for (String tag : oldSet) {
+			if (!newSet.contains(tag)) {
+				toRemove.add(tag);
+			}
+		}
+
+		for (String tag : newSet) {
+			if (!oldSet.contains(tag)) {
+				toAdd.add(tag);
+			}
+		}
+
+		unregisterHashtags(postId, toRemove);
+		registerHashtags(postId, toAdd);
+	}
+
 	public HashtagProfileResponse getHashtagProfile(String name) {
 		final Hashtag hashtag = hashtagRepository.findByName(name)
 			.orElseThrow(() -> new EntityNotFoundException(HASHTAG_NOT_FOUND));
@@ -126,5 +156,22 @@ public class HashtagService {
 			.stream()
 			.map(hp -> hp.getPost().getId())
 			.toList();
+	}
+
+	public List<String> getHashtagsByPostId(Long postId) {
+		return hashtagPostRepository.findAllWithHashtagByPostIdIn(List.of(postId))
+			.stream()
+			.map(hp -> hp.getHashtag().getName())
+			.toList();
+	}
+
+	public Map<Long, List<String>> getHashtagsMapByPostIds(List<Long> postIds) {
+		if (postIds == null || postIds.isEmpty()) return Map.of();
+		return hashtagPostRepository.findAllWithHashtagByPostIdIn(postIds)
+			.stream()
+			.collect(Collectors.groupingBy(
+				hp -> hp.getPost().getId(),
+				Collectors.mapping(hp -> hp.getHashtag().getName(), Collectors.toList())
+			));
 	}
 }

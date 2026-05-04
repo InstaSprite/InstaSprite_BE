@@ -165,6 +165,32 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 	}
 
 	@Override
+	public Page<PostDto> findAllPostDtoPageWithoutLogin(Pageable pageable) {
+		final List<PostDto> postDtos = queryFactory
+			.select(new QPostDto(
+				post.id,
+				post.content,
+				post.uploadDate,
+				post.member,
+				post.comments.size(),
+				post.postLikes.size(),
+				post.commentFlag
+			))
+			.from(post)
+			.innerJoin(post.member, member)
+			.offset(pageable.getOffset())
+			.limit(pageable.getPageSize())
+			.orderBy(post.id.desc())
+			.fetch();
+
+		final long total = queryFactory
+			.selectFrom(post)
+			.fetchCount();
+
+		return new PageImpl<>(postDtos, pageable, total);
+	}
+
+	@Override
 	public List<PostDto> findAllPostDtoWithCursor(Long cursor, int size, Long memberId) {
 		return queryFactory
 			.select(new QPostDto(

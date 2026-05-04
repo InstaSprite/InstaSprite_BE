@@ -63,4 +63,8 @@ public class EventPublisher {
 	public void publish(CommentMentionedEvent event) {
 		applicationEventPublisher.publishEvent(event);
 	}
+
+	public void publish(org.olaz.instasprite_be.global.event.PostEditedEvent event) {
+		applicationEventPublisher.publishEvent(event);
+	}
 }

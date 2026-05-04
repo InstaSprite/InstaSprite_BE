@@ -318,7 +318,7 @@ public class PostController {
 	public ResponseEntity<ResultResponse> getHashtagPosts(
 			@Parameter(description = "Page number", example = "1", required = true) @RequestParam int page,
 			@Parameter(description = "Items per page", example = "10", required = true) @RequestParam int size,
-			@Parameter(description = "Hashtag", example = "#pixelart", required = true) @NotBlank(message = "hashtag is required.") @RequestParam String hashtag) {
+			@Parameter(description = "Hashtag", example = "#pixelart", required = false) @RequestParam(required = false, defaultValue = "") String hashtag) {
 		page = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
 		final String tag = hashtag.startsWith("#") ? hashtag.substring(1) : hashtag;
 		final Page<PostDto> response = postFeedService.getPostsByHashtag(tag, page, size);
@@ -337,7 +337,7 @@ public class PostController {
 	public ResponseEntity<ResultResponse> getHashtagPostsWithoutLogin(
 			@Parameter(description = "Page number", example = "1", required = true) @RequestParam int page,
 			@Parameter(description = "Items per page", example = "10", required = true) @RequestParam int size,
-			@Parameter(description = "Hashtag", example = "#pixelart", required = true) @NotBlank(message = "hashtag is required.") @RequestParam String hashtag) {
+			@Parameter(description = "Hashtag", example = "#pixelart", required = false) @RequestParam(required = false, defaultValue = "") String hashtag) {
 		page = (page == BASE_PAGE_NUMBER ? BASE_PAGE_NUMBER : page - PAGE_ADJUSTMENT_VALUE);
 		final String tag = hashtag.startsWith("#") ? hashtag.substring(1) : hashtag;
 		final Page<PostDto> response = postFeedService.getPostsByHashtagWithoutLogin(tag, page, size);

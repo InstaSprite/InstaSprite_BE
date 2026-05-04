@@ -39,8 +39,7 @@ public class PostUploadRequest {
 	@NotNull(message = "Comment feature flag is required.")
 	private boolean commentFlag;
 
-//	@Schema(description = "Like count visibility", required = true, example = "true")
-//	@NotNull(message = "Like visibility flag is required.")
-//	private boolean likeFlag;
+	@Schema(description = "Post hashtags", example = "[\"art\", \"pixel\"]")
+	private List<String> hashtags = new ArrayList<>();
 
 }

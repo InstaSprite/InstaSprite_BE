@@ -18,12 +18,18 @@ public class HashtagEventListener {
 	@ApplicationModuleListener
 	void onPostCreated(PostCreatedEvent event) {
 		log.info("Hashtag processing for new post: postId={}", event.postId());
-		hashtagService.registerHashtags(event.postId(), event.content());
+		hashtagService.registerHashtags(event.postId(), event.hashtags());
+	}
+
+	@ApplicationModuleListener
+	void onPostEdited(org.olaz.instasprite_be.global.event.PostEditedEvent event) {
+		log.info("Hashtag updating for edited post: postId={}", event.postId());
+		hashtagService.updateHashtags(event.postId(), event.oldHashtags(), event.newHashtags());
 	}
 
 	@ApplicationModuleListener
 	void onPostDeleted(PostDeletedEvent event) {
 		log.info("Hashtag cleanup for deleted post: postId={}", event.postId());
-		hashtagService.unregisterHashtags(event.postId(), event.content());
+		hashtagService.unregisterHashtags(event.postId(), event.hashtags());
 	}
 }

@@ -25,4 +25,7 @@ public interface HashtagPostRepository extends JpaRepository<HashtagPost, Long>,
 
 	@Query("select count(hp) from HashtagPost hp where hp.hashtag.id = :hashtagId")
 	long countByHashtagId(@Param("hashtagId") Long hashtagId);
+
+	@Query("select hp from HashtagPost hp join fetch hp.hashtag where hp.post.id in :postIds")
+	List<HashtagPost> findAllWithHashtagByPostIdIn(@Param("postIds") List<Long> postIds);
 }

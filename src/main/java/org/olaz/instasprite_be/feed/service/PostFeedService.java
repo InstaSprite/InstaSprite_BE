@@ -67,6 +67,13 @@ public class PostFeedService {
 		return postDtoPage;
 	}
 
+	public Page<PostDto> getPostDtoPageForAllUsersWithoutLogin(int size, int page) {
+		final Pageable pageable = PageRequest.of(page, size);
+		final Page<PostDto> postDtoPage = postRepository.findAllPostDtoPageWithoutLogin(pageable);
+		setContentWithoutLogins(postDtoPage.getContent());
+		return postDtoPage;
+	}
+
 	public CursorPageResponse<PostDto> getPostDtoWithCursor(Long cursor, int size) {
 		final Member loginMember = authUtil.getLoginMember();
 		final List<PostDto> postDtos = postRepository.findAllPostDtoWithCursor(cursor, size, loginMember.getId());
@@ -132,6 +139,9 @@ public class PostFeedService {
 	}
 
 	public Page<PostDto> getPostsByHashtag(String tagName, int page, int size) {
+		if (tagName == null || tagName.isBlank()) {
+			return getPostDtoPageForAllUsers(size, page);
+		}
 		final List<Long> postIds = hashtagService.getPostIdsByHashtag(tagName, page, size);
 		if (postIds.isEmpty()) {
 			return new PageImpl<>(new ArrayList<>());
@@ -145,6 +155,9 @@ public class PostFeedService {
 	}
 
 	public Page<PostDto> getPostsByHashtagWithoutLogin(String tagName, int page, int size) {
+		if (tagName == null || tagName.isBlank()) {
+			return getPostDtoPageForAllUsersWithoutLogin(size, page);
+		}
 		final List<Long> postIds = hashtagService.getPostIdsByHashtag(tagName, page, size);
 		if (postIds.isEmpty()) {
 			return new PageImpl<>(new ArrayList<>());
@@ -206,9 +219,12 @@ public class PostFeedService {
 				.filter(existentUsernames::contains)
 				.collect(toList());
 			postDto.setMentionsOfContent(mentionsOfContent);
+		});
 
-			final List<String> hashtagsOfContent = stringExtractUtil.extractHashtags(postDto.getPostContent());
-			postDto.setHashtagsOfContent(hashtagsOfContent);
+		final List<Long> postIds = postDtos.stream().map(PostDto::getPostId).toList();
+		final Map<Long, List<String>> hashtagsMap = hashtagService.getHashtagsMapByPostIds(postIds);
+		postDtos.forEach(postDto -> {
+			postDto.setHashtags(hashtagsMap.getOrDefault(postDto.getPostId(), new ArrayList<>()));
 		});
 	}
 

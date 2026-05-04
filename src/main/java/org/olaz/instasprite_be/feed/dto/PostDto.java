@@ -32,7 +32,7 @@ public class PostDto {
 	@Setter
     private List<String> mentionsOfContent = new ArrayList<>();
 	@Setter
-    private List<String> hashtagsOfContent = new ArrayList<>();
+	private List<String> hashtags = new ArrayList<>();
 	@Setter
     private List<PostImageDto> postImages = new ArrayList<>();
 	

@@ -1,5 +1,8 @@
 package org.olaz.instasprite_be.feed.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -22,5 +25,8 @@ public class PostEditRequest {
 	@Schema(description = "Comment feature enabled", required = true, example = "true")
 	@NotNull(message = "Comment feature flag is required.")
 	private boolean commentFlag;
+
+	@Schema(description = "Post hashtags", example = "[\"art\", \"pixel\"]")
+	private List<String> hashtags = new ArrayList<>();
 
 }

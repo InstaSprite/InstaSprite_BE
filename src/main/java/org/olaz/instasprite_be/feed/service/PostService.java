@@ -44,6 +44,7 @@ public class PostService {
 	private final CommentService commentService;
 	private final StringExtractUtil stringExtractUtil;
 	private final EventPublisher eventPublisher;
+	private final org.olaz.instasprite_be.hashtag.service.HashtagService hashtagService;
 
 	@Transactional
 	@CacheEvict(value = CacheKey.PUBLIC_FEED, allEntries = true)
@@ -63,7 +64,7 @@ public class PostService {
 		postRepository.save(post);
 		postImageService.saveAll(post, postImages, normalizedAltTexts);
 
-		eventPublisher.publish(new PostCreatedEvent(post.getId(), loginMember.getId(), post.getContent()));
+		eventPublisher.publish(new PostCreatedEvent(post.getId(), loginMember.getId(), post.getContent(), request.getHashtags()));
 		
 		final List<String> mentionedUsernames = stringExtractUtil.extractMentions(post.getContent());
 		if (!mentionedUsernames.isEmpty()) {
@@ -88,7 +89,9 @@ public class PostService {
 			throw new org.olaz.instasprite_be.feed.exception.CantEditPostException();
 		}
 
+		List<String> oldHashtags = hashtagService.getHashtagsByPostId(postId);
 		post.update(request.getContent(), request.isCommentFlag());
+		eventPublisher.publish(new org.olaz.instasprite_be.global.event.PostEditedEvent(postId, oldHashtags, request.getHashtags()));
 	}
 
 	@Transactional
@@ -102,13 +105,14 @@ public class PostService {
 		}
 
 		final String postContent = post.getContent();
+		final List<String> oldHashtags = hashtagService.getHashtagsByPostId(postId);
 		postLikeService.deleteAll(post);
 		bookmarkService.deleteAll(post);
 		postImageService.deleteAll(post);
 		commentService.deleteAllInPost(post);
 		postRepository.delete(post);
 
-		eventPublisher.publish(new PostDeletedEvent(postId, loginMember.getId(), postContent));
+		eventPublisher.publish(new PostDeletedEvent(postId, loginMember.getId(), postContent, oldHashtags));
 	}
 
 	private void validateParameters(List<MultipartFile> postImages, List<String> altTexts) {
