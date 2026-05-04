@@ -30,7 +30,7 @@ public class PostImageService {
 		final List<PostImage> postImages = postImageRepository.findAllByPost(post);
 		postImages.forEach(pi -> uploader.deleteImage(pi.getImage(), "post"));
 //		postTagService.deleteAll(postImages);
-		postImageRepository.deleteAllInBatch(postImages);
+		postImageRepository.deleteAll(postImages);
 	}
 
 	@Transactional

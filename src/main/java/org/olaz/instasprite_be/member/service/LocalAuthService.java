@@ -61,7 +61,7 @@ public class LocalAuthService {
         emailVerificationService.sendVerificationEmailForLocalMember(saved);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public JwtDto login(LocalLoginRequest request) {
         log.info("Local login attempt for identifier {}", request.getIdentifier());
 

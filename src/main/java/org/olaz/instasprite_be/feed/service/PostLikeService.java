@@ -44,7 +44,7 @@ public class PostLikeService {
 	@Transactional
 	public void deleteAll(Post post) {
 		final List<PostLike> postLikes = postLikeRepository.findAllByPost(post);
-		postLikeRepository.deleteAllInBatch(postLikes);
+		postLikeRepository.deleteAll(postLikes);
 	}
 
 	public List<PostLike> getAllWithMember(Long postId) {

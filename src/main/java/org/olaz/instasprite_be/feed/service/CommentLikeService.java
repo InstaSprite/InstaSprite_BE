@@ -21,7 +21,7 @@ public class CommentLikeService {
 	@Transactional
 	public void deleteAll(List<Comment> comments) {
 		final List<CommentLike> commentLikes = commentLikeRepository.findAllByCommentIn(comments);
-		commentLikeRepository.deleteAllInBatch(commentLikes);
+		commentLikeRepository.deleteAll(commentLikes);
 	}
 
 }

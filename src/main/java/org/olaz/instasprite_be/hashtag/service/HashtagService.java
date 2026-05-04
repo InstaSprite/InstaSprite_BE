@@ -103,7 +103,7 @@ public class HashtagService {
 		hashtagPostRepository.deleteAllByPostId(postId);
 
 		if (!hashtagsToDelete.isEmpty()) {
-			hashtagRepository.deleteAllInBatch(hashtagsToDelete);
+			hashtagRepository.deleteAll(hashtagsToDelete);
 		}
 
 		log.debug("Unregistered hashtags for postId={}", postId);
