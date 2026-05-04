@@ -6,6 +6,7 @@ import static org.olaz.instasprite_be.global.util.ConstantUtils.PAGE_ADJUSTMENT_
 import static org.olaz.instasprite_be.global.util.UrlConstant.API_BASE_V1;
 import static org.olaz.instasprite_be.global.util.UrlConstant.SEARCH;
 import static org.olaz.instasprite_be.global.util.UrlConstant.SEARCH_TRENDING;
+import static org.olaz.instasprite_be.global.util.UrlConstant.SEARCH_TRENDING_WITHOUT;
 
 import jakarta.validation.constraints.NotBlank;
 
@@ -47,6 +48,15 @@ public class SearchController {
 	})
 	@GetMapping(SEARCH_TRENDING)
 	public ResponseEntity<ResultResponse> getTrendingPosts() {
+		return ResponseEntity.ok(ResultResponse.of(SEARCH_SUCCESS, searchService.getTrendingPosts()));
+	}
+
+	@Operation(summary = "Get trending posts without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "SE001 - Trending posts retrieved.")
+	})
+	@GetMapping(SEARCH_TRENDING_WITHOUT)
+	public ResponseEntity<ResultResponse> getTrendingPostsWithoutLogin() {
 		return ResponseEntity.ok(ResultResponse.of(SEARCH_SUCCESS, searchService.getTrendingPosts()));
 	}
 

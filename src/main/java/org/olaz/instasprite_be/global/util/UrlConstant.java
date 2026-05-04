@@ -85,6 +85,8 @@ public class UrlConstant {
     public static final String COMMENT_POSTS_ID_PATH = "/posts/{postId}";           // GET - comments for a post
     public static final String COMMENT_LIKE_PATH = "/like";                         // POST - like, DELETE - unlike (uses @RequestParam commentId)
     public static final String COMMENT_ID_LIKES_PATH = "/{commentId}/likes";        // GET - list users who liked comment
+    public static final String COMMENT_POSTS_ID_WITHOUT_PATH = "/posts/{postId}/without";  // GET - comments without login
+    public static final String COMMENT_ID_WITHOUT_PATH = "/{commentId}/without";           // GET - replies without login
 
 
     // ============================================
@@ -118,6 +120,7 @@ public class UrlConstant {
     // ============================================
     public static final String SEARCH = "/search";                                // GET - unified search (member or post)
     public static final String SEARCH_TRENDING = SEARCH + "/trending";            // GET - top 10 trending hashtags
+    public static final String SEARCH_TRENDING_WITHOUT = SEARCH_TRENDING + "/without";  // GET - trending without login
 //    public static final String TOP_SEARCH = "/topsearch";                                       // GET - general search
 //    public static final String TOP_SEARCH_RECOMMEND = TOP_SEARCH + "/recommend";                 // GET - recommended members
 //    public static final String TOP_SEARCH_AUTO_MEMBER = TOP_SEARCH + "/auto/member";             // GET - member autocomplete

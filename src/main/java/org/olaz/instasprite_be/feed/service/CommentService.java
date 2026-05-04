@@ -170,6 +170,18 @@ public class CommentService {
 		return replyDtoPage;
 	}
 
+	public Page<CommentDto> getReplyDtoPageWithoutLogin(Long commentId, int page) {
+		page = (page == 0 ? 0 : page - 1);
+		final Pageable pageable = PageRequest.of(page, 10);
+
+		final Page<CommentDto> replyDtoPage = commentRepository.findReplyDtoPageByMemberIdAndCommentId(
+			-1L, commentId, pageable);
+		final List<CommentDto> commentDtos = replyDtoPage.getContent();
+		setMentionAndHashtagList(commentDtos);
+
+		return replyDtoPage;
+	}
+
 	@Transactional
 	public void likeComment(Long commentId) {
 		final Comment comment = getCommentWithPostAndMember(commentId);

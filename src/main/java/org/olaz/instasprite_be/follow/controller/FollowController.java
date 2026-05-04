@@ -167,4 +167,22 @@ public class FollowController {
 			new org.olaz.instasprite_be.follow.dto.FollowCountsDto(followers, followings)));
 	}
 
+	@Operation(summary = "Get follower/following counts without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Retrieved counts successfully."),
+		@ApiResponse(responseCode = "400", description = "M001 - User does not exist.")
+	})
+	@GetMapping("/follow/{memberUsername}/counts/without")
+	public ResponseEntity<ResultResponse> getCountsWithoutLogin(
+			@Parameter(description = "Username of the account to get counts for", required = true, example = "dlwlrma")
+			@PathVariable("memberUsername") @Validated
+			@NotBlank(message = "Username is required") String memberUsername) {
+		
+		long followers = followService.countFollowers(memberUsername);
+		long followings = followService.countFollowings(memberUsername);
+		
+		return ResponseEntity.ok(ResultResponse.of(org.olaz.instasprite_be.global.result.ResultCode.GET_FOLLOWERS_SUCCESS, 
+			new org.olaz.instasprite_be.follow.dto.FollowCountsDto(followers, followings)));
+	}
+
 }

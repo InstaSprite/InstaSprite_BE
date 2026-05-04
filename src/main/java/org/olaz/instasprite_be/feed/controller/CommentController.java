@@ -115,6 +115,32 @@ public class CommentController {
 		return ResponseEntity.ok(ResultResponse.of(GET_REPLY_PAGE_SUCCESS, response.getContent()));
 	}
 
+	@Operation(summary = "Get paginated comment list without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "F012 - Comment list page retrieved successfully.")
+	})
+	@GetMapping(COMMENT_POSTS_ID_WITHOUT_PATH)
+	public ResponseEntity<ResultResponse> getCommentPageWithoutLogin(
+			@Parameter(description = "Post PK", example = "1", required = true) @PathVariable Long postId,
+			@Parameter(description = "Comment page", example = "1", required = true) @RequestParam int page) {
+		final Page<CommentDto> response = commentService.getCommentDtoPageWithoutLogin(postId, page);
+
+		return ResponseEntity.ok(ResultResponse.of(GET_COMMENT_PAGE_SUCCESS, response.getContent()));
+	}
+
+	@Operation(summary = "Get paginated reply list without login")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "F013 - Reply list page retrieved successfully.")
+	})
+	@GetMapping(COMMENT_ID_WITHOUT_PATH)
+	public ResponseEntity<ResultResponse> getReplyPageWithoutLogin(
+			@Parameter(description = "Parent comment PK", example = "1", required = true) @PathVariable Long commentId,
+			@Parameter(description = "Reply page", example = "1", required = true) @RequestParam int page) {
+		final Page<CommentDto> response = commentService.getReplyDtoPageWithoutLogin(commentId, page);
+
+		return ResponseEntity.ok(ResultResponse.of(GET_REPLY_PAGE_SUCCESS, response.getContent()));
+	}
+
 	@Operation(summary = "Like comment")
 	@ApiResponses({
 		@ApiResponse(responseCode = "200", description = "F015 - Comment liked successfully."),

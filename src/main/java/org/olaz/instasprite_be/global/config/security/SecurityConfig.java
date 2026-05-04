@@ -67,10 +67,20 @@ public class SecurityConfig {
         "/api/v1/accounts/*/posts/without",
         
         "/api/v1/posts/recent/page/without",
+        "/api/v1/posts/*/without",
         "/api/v1/posts/without",
         "/api/v1/posts/hashtags/without",
 
-        "/api/v1/hashtags/*/without"
+        "/api/v1/hashtags/*/without",
+
+        "/api/v1/posts/most-liked",
+
+        "/api/v1/comments/posts/*/without",
+        "/api/v1/comments/*/without",
+
+        "/api/v1/search/trending/without",
+
+        "/api/v1/follow/*/counts/without"
     };
 
     @Bean
@@ -134,13 +144,6 @@ public class SecurityConfig {
             // Authorization rules
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                .requestMatchers("/api/v1/accounts/*/without").permitAll()
-                .requestMatchers("/api/v1/accounts/*/posts/recent/without").permitAll()
-                .requestMatchers("/api/v1/accounts/*/posts/without").permitAll()
-                .requestMatchers("/api/v1/posts/recent/page/without").permitAll()
-                .requestMatchers("/api/v1/posts/without").permitAll()
-                .requestMatchers("/api/v1/posts/hashtags/without").permitAll()
-                .requestMatchers("/api/v1/hashtags/*/without").permitAll()
                 .anyRequest().authenticated()
             )
             
