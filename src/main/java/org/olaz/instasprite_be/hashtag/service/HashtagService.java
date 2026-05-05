@@ -39,12 +39,26 @@ public class HashtagService {
 	private final PostRepository postRepository;
 	private final StringExtractUtil stringExtractUtil;
 
+	private String sanitizeHashtag(String tag) {
+		if (tag == null) return null;
+		String sanitized = tag.trim();
+		if (sanitized.startsWith("#")) {
+			sanitized = sanitized.substring(1);
+		}
+		return sanitized.toLowerCase();
+	}
+
+	private Set<String> sanitizeHashtags(List<String> hashtags) {
+		if (hashtags == null) return new HashSet<>();
+		return hashtags.stream()
+			.map(this::sanitizeHashtag)
+			.filter(t -> !t.isEmpty())
+			.collect(Collectors.toSet());
+	}
+
 	@Transactional
 	public void registerHashtags(Long postId, List<String> hashtags) {
-		if (hashtags == null || hashtags.isEmpty()) {
-			return;
-		}
-		final Set<String> names = new HashSet<>(hashtags);
+		final Set<String> names = sanitizeHashtags(hashtags);
 		if (names.isEmpty()) {
 			return;
 		}
@@ -82,10 +96,7 @@ public class HashtagService {
 
 	@Transactional
 	public void unregisterHashtags(Long postId, List<String> hashtags) {
-		if (hashtags == null || hashtags.isEmpty()) {
-			return;
-		}
-		final Set<String> names = new HashSet<>(hashtags);
+		final Set<String> names = sanitizeHashtags(hashtags);
 		if (names.isEmpty()) {
 			return;
 		}
@@ -117,8 +128,8 @@ public class HashtagService {
 
 	@Transactional
 	public void updateHashtags(Long postId, List<String> oldHashtags, List<String> newHashtags) {
-		final Set<String> oldSet = oldHashtags == null ? new HashSet<>() : new HashSet<>(oldHashtags);
-		final Set<String> newSet = newHashtags == null ? new HashSet<>() : new HashSet<>(newHashtags);
+		final Set<String> oldSet = sanitizeHashtags(oldHashtags);
+		final Set<String> newSet = sanitizeHashtags(newHashtags);
 
 		final List<String> toRemove = new ArrayList<>();
 		final List<String> toAdd = new ArrayList<>();
@@ -140,7 +151,7 @@ public class HashtagService {
 	}
 
 	public HashtagProfileResponse getHashtagProfile(String name) {
-		final Hashtag hashtag = hashtagRepository.findByName(name)
+		final Hashtag hashtag = hashtagRepository.findByName(sanitizeHashtag(name))
 			.orElseThrow(() -> new EntityNotFoundException(HASHTAG_NOT_FOUND));
 
 		final long postCount = hashtagPostRepository.countByHashtagId(hashtag.getId());
@@ -148,7 +159,7 @@ public class HashtagService {
 	}
 
 	public List<Long> getPostIdsByHashtag(String name, int page, int size) {
-		final Hashtag hashtag = hashtagRepository.findByName(name)
+		final Hashtag hashtag = hashtagRepository.findByName(sanitizeHashtag(name))
 			.orElseThrow(() -> new EntityNotFoundException(HASHTAG_NOT_FOUND));
 
 		final Pageable pageable = PageRequest.of(page, size, Sort.Direction.DESC, "post.id");
