@@ -57,6 +57,17 @@ services:
     networks:
       - instasprite-network
 
+  # ---- Mailpit (Local SMTP Server) ----
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: instasprite-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    networks:
+      - instasprite-network
+
   # ---- Spring Boot Application ----
   app:
     build:
@@ -73,6 +84,10 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/instasprite
       REDIS_HOST: redis
       RABBITMQ_HOST: rabbitmq
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_SMTP_AUTH: "false"
+      MAIL_SMTP_STARTTLS: "false"
     depends_on:
       postgres:
         condition: service_healthy

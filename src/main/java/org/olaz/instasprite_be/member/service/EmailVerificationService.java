@@ -13,10 +13,13 @@ import org.olaz.instasprite_be.member.repository.EmailVerificationTokenRepositor
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.event.EmailVerifiedEvent;
 import org.olaz.instasprite_be.global.error.exception.EmailSendFailException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,8 +50,12 @@ public class EmailVerificationService {
     @Value("${security.email.verify.ttl-minutes:30}")
     private long ttlMinutes;
 
-    @Value("${spring.mail.username:no-reply@instasprite}")
+    @Value("${spring.mail.username:no-reply@instasprite.com}")
     private String from;
+
+    @Autowired
+    @Lazy
+    private EmailVerificationService self;
 
     @Transactional
     public void sendVerificationEmailForLocalMember(Member member) {
@@ -64,27 +71,33 @@ public class EmailVerificationService {
 
         IssueResult issue = issueToken(member.getId());
         String link = buildVerifyLink(issue.getRawToken());
+        String toEmail = member.getEmail();
+        long ttl = ttlMinutes;
+        String fromAddr = (from == null || from.isBlank()) ? "no-reply@instasprite.com" : from;
+        self.sendEmailAsync(toEmail, link, ttl, fromAddr);
+    }
 
+    @Async("applicationTaskExecutor")
+    public void sendEmailAsync(String toEmail, String link, long ttlMins, String fromAddr) {
         try {
             MimeMessage mime = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mime, StandardCharsets.UTF_8.name());
-            helper.setFrom(from);
-            helper.setTo(member.getEmail());
+            helper.setFrom(fromAddr);
+            helper.setTo(toEmail);
             helper.setSubject("Verify your email");
 
             String html = """
                     <p>Tap to verify your email:</p>
                     <p><a href="%s">Verify email</a></p>
-                    <p>If the button doesn’t open, copy and paste this URL:</p>
+                    <p>If the button doesn't open, copy and paste this URL:</p>
                     <p>%s</p>
                     <p>This link expires in %d minutes.</p>
-                    """.formatted(link, link, ttlMinutes);
+                    """.formatted(link, link, ttlMins);
 
             helper.setText(html, true);
             mailSender.send(mime);
         } catch (Exception e) {
-            log.warn("Failed to send verification email to {}. Registration will proceed, but user must verify later. Error: {}", member.getEmail(), e.getMessage());
-            // We do not throw EmailSendFailException here to avoid rolling back the user registration.
+            log.warn("Failed to send verification email to {}. Registration will proceed, but user must verify later. Error: {}", toEmail, e.getMessage());
         }
     }
 
