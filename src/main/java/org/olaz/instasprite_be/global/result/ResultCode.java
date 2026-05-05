@@ -105,7 +105,11 @@ public enum ResultCode {
 	DELETE_ALL_RECENT_SEARCH_SUCCESS(200, "SE005", "Deleted all recent search records."),
 	GET_MEMBER_AUTO_COMPLETE_SUCCESS(200, "SE006", "Retrieved member auto-complete results."),
 	GET_HASHTAG_AUTO_COMPLETE_SUCCESS(200, "SE007", "Retrieved hashtag auto-complete results."),
-	GET_RECOMMENDED_MEMBERS_SUCCESS(200, "SE008", "Retrieved recommended members to follow.");
+	GET_RECOMMENDED_MEMBERS_SUCCESS(200, "SE008", "Retrieved recommended members to follow."),
+
+	// Notification
+	GET_NOTIFICATIONS_SUCCESS(200, "N001", "Retrieved notification history successfully."),
+	MARK_NOTIFICATION_READ_SUCCESS(200, "N002", "Marked notification as read successfully.");
 
 	private final int status;
 	private final String code;

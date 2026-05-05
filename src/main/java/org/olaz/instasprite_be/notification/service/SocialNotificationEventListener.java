@@ -26,6 +26,7 @@ public class SocialNotificationEventListener {
 
     private final FcmNotificationService fcmNotificationService;
     private final MemberRepository memberRepository;
+    private final NotificationService notificationService;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -34,9 +35,18 @@ public class SocialNotificationEventListener {
         
         memberRepository.findById(event.postOwnerMemberId()).ifPresent(owner -> {
             memberRepository.findById(event.likerMemberId()).ifPresent(liker -> {
+                String title = "New Like";
+                String body = liker.getUsername() + " liked your post.";
+                
+                notificationService.saveNotification(
+                    owner.getId(), title, body, 
+                    org.olaz.instasprite_be.notification.entity.NotificationType.LIKE, 
+                    String.valueOf(event.postId())
+                );
+                
                 NotificationSendDto dto = NotificationSendDto.builder()
-                    .title("New Like")
-                    .body(liker.getUsername() + " liked your post.")
+                    .title(title)
+                    .body(body)
                     .targetUserId(String.valueOf(owner.getId()))
                     .build();
                 fcmNotificationService.sendNotificationByToken(dto);
@@ -51,9 +61,18 @@ public class SocialNotificationEventListener {
         
         memberRepository.findById(event.commentOwnerMemberId()).ifPresent(owner -> {
             memberRepository.findById(event.likerMemberId()).ifPresent(liker -> {
+                String title = "New Like";
+                String body = liker.getUsername() + " liked your comment.";
+                
+                notificationService.saveNotification(
+                    owner.getId(), title, body, 
+                    org.olaz.instasprite_be.notification.entity.NotificationType.LIKE, 
+                    String.valueOf(event.commentId())
+                );
+
                 NotificationSendDto dto = NotificationSendDto.builder()
-                    .title("New Like")
-                    .body(liker.getUsername() + " liked your comment.")
+                    .title(title)
+                    .body(body)
                     .targetUserId(String.valueOf(owner.getId()))
                     .build();
                 fcmNotificationService.sendNotificationByToken(dto);
@@ -66,9 +85,18 @@ public class SocialNotificationEventListener {
     public void onUserFollowed(UserFollowedEvent event) {
         memberRepository.findById(event.followedMemberId()).ifPresent(owner -> {
             memberRepository.findById(event.followerMemberId()).ifPresent(follower -> {
+                String title = "New Follower";
+                String body = follower.getUsername() + " started following you.";
+                
+                notificationService.saveNotification(
+                    owner.getId(), title, body, 
+                    org.olaz.instasprite_be.notification.entity.NotificationType.FOLLOW, 
+                    String.valueOf(follower.getId())
+                );
+
                 NotificationSendDto dto = NotificationSendDto.builder()
-                    .title("New Follower")
-                    .body(follower.getUsername() + " started following you.")
+                    .title(title)
+                    .body(body)
                     .targetUserId(String.valueOf(owner.getId()))
                     .build();
                 fcmNotificationService.sendNotificationByToken(dto);
@@ -83,9 +111,19 @@ public class SocialNotificationEventListener {
             List<Member> mentionedMembers = memberRepository.findAllByUsernameIn(event.mentionedUsernames());
             for (Member mentioned : mentionedMembers) {
                 if (mentioned.getId().equals(author.getId())) continue;
+                
+                String title = "You were mentioned";
+                String body = author.getUsername() + " mentioned you in a post.";
+                
+                notificationService.saveNotification(
+                    mentioned.getId(), title, body, 
+                    org.olaz.instasprite_be.notification.entity.NotificationType.MENTION, 
+                    String.valueOf(event.postId())
+                );
+
                 NotificationSendDto dto = NotificationSendDto.builder()
-                    .title("You were mentioned")
-                    .body(author.getUsername() + " mentioned you in a post.")
+                    .title(title)
+                    .body(body)
                     .targetUserId(String.valueOf(mentioned.getId()))
                     .build();
                 fcmNotificationService.sendNotificationByToken(dto);
@@ -100,9 +138,19 @@ public class SocialNotificationEventListener {
             List<Member> mentionedMembers = memberRepository.findAllByUsernameIn(event.mentionedUsernames());
             for (Member mentioned : mentionedMembers) {
                 if (mentioned.getId().equals(author.getId())) continue;
+                
+                String title = "You were mentioned";
+                String body = author.getUsername() + " mentioned you in a comment.";
+                
+                notificationService.saveNotification(
+                    mentioned.getId(), title, body, 
+                    org.olaz.instasprite_be.notification.entity.NotificationType.MENTION, 
+                    String.valueOf(event.commentId())
+                );
+
                 NotificationSendDto dto = NotificationSendDto.builder()
-                    .title("You were mentioned")
-                    .body(author.getUsername() + " mentioned you in a comment.")
+                    .title(title)
+                    .body(body)
                     .targetUserId(String.valueOf(mentioned.getId()))
                     .build();
                 fcmNotificationService.sendNotificationByToken(dto);
