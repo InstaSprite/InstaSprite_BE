@@ -18,6 +18,7 @@ import org.olaz.instasprite_be.feed.entity.Post;
 import org.olaz.instasprite_be.feed.exception.CantDeletePostException;
 import org.olaz.instasprite_be.feed.repository.PostRepository;
 import org.olaz.instasprite_be.member.entity.Member;
+import org.olaz.instasprite_be.member.exception.EmailNotVerifiedException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.error.ErrorResponse.FieldError;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
@@ -55,6 +56,9 @@ public class PostService {
 		final List<String> normalizedAltTexts = normalizeAltTexts(postImages, altTexts);
 
 		final Member loginMember = authUtil.getLoginMember();
+		if (!loginMember.isEmailVerified()) {
+			throw new EmailNotVerifiedException();
+		}
 		final Post post = Post.builder()
 			.content(request.getContent())
 			.member(loginMember)

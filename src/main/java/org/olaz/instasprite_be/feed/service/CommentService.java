@@ -32,6 +32,7 @@ import org.olaz.instasprite_be.feed.repository.PostRepository;
 import org.olaz.instasprite_be.member.dto.LikeMemberDto;
 import org.olaz.instasprite_be.member.dto.MemberDto;
 import org.olaz.instasprite_be.member.entity.Member;
+import org.olaz.instasprite_be.member.exception.EmailNotVerifiedException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
 import org.olaz.instasprite_be.global.error.exception.EntityAlreadyExistException;
 import org.olaz.instasprite_be.global.error.exception.EntityNotFoundException;
@@ -67,6 +68,9 @@ public class CommentService {
 		}
 
 		final Member loginMember = authUtil.getLoginMember();
+		if (!loginMember.isEmailVerified()) {
+			throw new EmailNotVerifiedException();
+		}
 		final Optional<Comment> parent = commentRepository.findById(request.getParentId());
 		final boolean isRootComment = parent.isEmpty();
 		final Comment comment = commentRepository.save(

@@ -72,6 +72,9 @@ public class FcmNotificationService {
             }
         } catch (FirebaseMessagingException e) {
             log.error("FCM sendNotificationByToken failed: userId={}", targetUserId, e);
+            if (tokens.size() == 1) {
+                cleanupIfUnregistered(targetUserId, tokens.get(0), e);
+            }
         }
     }
 
@@ -133,6 +136,9 @@ public class FcmNotificationService {
                     memberId, successCount, failureCount);
         } catch (FirebaseMessagingException e) {
             log.error("FCM sendEmailVerified failed: memberId={}", memberId, e);
+            if (tokens.size() == 1) {
+                cleanupIfUnregistered(memberId, tokens.get(0), e);
+            }
         }
     }
 

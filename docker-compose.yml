@@ -84,10 +84,11 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/instasprite
       REDIS_HOST: redis
       RABBITMQ_HOST: rabbitmq
-      MAIL_HOST: mailpit
-      MAIL_PORT: 1025
-      MAIL_SMTP_AUTH: "false"
-      MAIL_SMTP_STARTTLS: "false"
+      # If you want to use Gmail instead of local Mailpit, comment these out:
+      # MAIL_HOST: mailpit
+      # MAIL_PORT: 1025
+      # MAIL_SMTP_AUTH: "false"
+      # MAIL_SMTP_STARTTLS: "false"
     depends_on:
       postgres:
         condition: service_healthy

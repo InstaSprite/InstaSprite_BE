@@ -28,11 +28,15 @@ public class MenuMemberProfile {
 	@Schema(description = "Name", example = "John Doe")
 	private String memberName;
 
+	@Schema(description = "Is email verified", example = "true")
+	private boolean verifiedEmail;
+
 	public MenuMemberProfile(Member member) {
 		this.memberId = member.getId();
 		this.memberUsername = member.getUsername();
 		this.memberImageUrl = member.getImage() != null ? member.getImage().getImageUrl() : null;
 		this.memberName = member.getName();
+		this.verifiedEmail = member.isEmailVerified();
 	}
 
 }
