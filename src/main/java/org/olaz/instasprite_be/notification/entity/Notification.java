@@ -44,6 +44,10 @@ public class Notification {
     @JoinColumn(name = "recipient_id", nullable = false)
     private Member recipient;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sender_id")
+    private Member sender;
+
     @Column(name = "title", nullable = false)
     private String title;
 

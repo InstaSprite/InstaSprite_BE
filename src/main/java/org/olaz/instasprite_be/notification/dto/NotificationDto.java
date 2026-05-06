@@ -15,9 +15,24 @@ public record NotificationDto(
         NotificationType type,
         String relatedEntityId,
         boolean isRead,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String senderName,
+        String senderUsername,
+        String senderAvatarUrl
 ) {
     public static NotificationDto fromEntity(Notification entity) {
+        String sName = null;
+        String sUsername = null;
+        String sAvatarUrl = null;
+
+        if (entity.getSender() != null) {
+            sName = entity.getSender().getName();
+            sUsername = entity.getSender().getUsername();
+            if (entity.getSender().getImage() != null) {
+                sAvatarUrl = entity.getSender().getImage().getImageUrl();
+            }
+        }
+
         return NotificationDto.builder()
                 .id(entity.getId())
                 .title(entity.getTitle())
@@ -26,6 +41,9 @@ public record NotificationDto(
                 .relatedEntityId(entity.getRelatedEntityId())
                 .isRead(entity.isRead())
                 .createdAt(entity.getCreatedAt())
+                .senderName(sName)
+                .senderUsername(sUsername)
+                .senderAvatarUrl(sAvatarUrl)
                 .build();
     }
 }

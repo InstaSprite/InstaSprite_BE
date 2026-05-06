@@ -39,7 +39,7 @@ public class SocialNotificationEventListener {
                 String body = liker.getUsername() + " liked your post.";
                 
                 notificationService.saveNotification(
-                    owner.getId(), title, body, 
+                    owner.getId(), liker.getId(), title, body, 
                     org.olaz.instasprite_be.notification.entity.NotificationType.LIKE, 
                     String.valueOf(event.postId())
                 );
@@ -65,7 +65,7 @@ public class SocialNotificationEventListener {
                 String body = liker.getUsername() + " liked your comment.";
                 
                 notificationService.saveNotification(
-                    owner.getId(), title, body, 
+                    owner.getId(), liker.getId(), title, body, 
                     org.olaz.instasprite_be.notification.entity.NotificationType.LIKE, 
                     String.valueOf(event.commentId())
                 );
@@ -89,7 +89,7 @@ public class SocialNotificationEventListener {
                 String body = follower.getUsername() + " started following you.";
                 
                 notificationService.saveNotification(
-                    owner.getId(), title, body, 
+                    owner.getId(), follower.getId(), title, body, 
                     org.olaz.instasprite_be.notification.entity.NotificationType.FOLLOW, 
                     String.valueOf(follower.getId())
                 );
@@ -116,7 +116,7 @@ public class SocialNotificationEventListener {
                 String body = author.getUsername() + " mentioned you in a post.";
                 
                 notificationService.saveNotification(
-                    mentioned.getId(), title, body, 
+                    mentioned.getId(), author.getId(), title, body, 
                     org.olaz.instasprite_be.notification.entity.NotificationType.MENTION, 
                     String.valueOf(event.postId())
                 );
@@ -143,7 +143,7 @@ public class SocialNotificationEventListener {
                 String body = author.getUsername() + " mentioned you in a comment.";
                 
                 notificationService.saveNotification(
-                    mentioned.getId(), title, body, 
+                    mentioned.getId(), author.getId(), title, body, 
                     org.olaz.instasprite_be.notification.entity.NotificationType.MENTION, 
                     String.valueOf(event.commentId())
                 );

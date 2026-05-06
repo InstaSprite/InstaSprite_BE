@@ -22,10 +22,16 @@ public class NotificationService {
     private final MemberRepository memberRepository;
 
     @Transactional
-    public void saveNotification(Long recipientId, String title, String body, NotificationType type, String relatedEntityId) {
+    public void saveNotification(Long recipientId, Long senderId, String title, String body, NotificationType type, String relatedEntityId) {
         memberRepository.findById(recipientId).ifPresent(recipient -> {
+            Member sender = null;
+            if (senderId != null) {
+                sender = memberRepository.findById(senderId).orElse(null);
+            }
+            
             Notification notification = Notification.builder()
                     .recipient(recipient)
+                    .sender(sender)
                     .title(title)
                     .body(body)
                     .type(type)
