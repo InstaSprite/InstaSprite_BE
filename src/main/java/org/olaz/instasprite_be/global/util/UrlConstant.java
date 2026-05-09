@@ -70,12 +70,14 @@ public class UrlConstant {
     // POSTS URLs
     // ============================================
     public static final String POSTS = "/posts";
-    public static final String POST_RECENT_PATH = "/recent";                        // GET - 10 most recent posts
-    public static final String POST_ID_PATH = "/{postId}";                          // GET - get post, DELETE - delete post
-    public static final String POST_ID_WITHOUT_PATH = "/{postId}/without";          // GET - get post without login
-    public static final String POST_LIKE_PATH = "/like";                            // POST - like, DELETE
-    public static final String POST_ID_LIKES_PATH = "/{postId}/likes";              // GET - list users who liked
-    public static final String POST_SAVE_PATH = "/save";                            // POST - bookmark, DELETE
+    public static final String POST_UPLOAD_INIT_PATH = "/upload-init";
+    public static final String POST_COMMIT_PATH = "/commit";
+    public static final String POST_RECENT_PATH = "/recent";
+    public static final String POST_ID_PATH = "/{postId}";
+    public static final String POST_ID_WITHOUT_PATH = "/{postId}/without";
+    public static final String POST_LIKE_PATH = "/like";
+    public static final String POST_ID_LIKES_PATH = "/{postId}/likes";
+    public static final String POST_SAVE_PATH = "/save";
 
     // ============================================
     // COMMENTS URLs

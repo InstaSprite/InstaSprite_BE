@@ -4,7 +4,6 @@ import static org.olaz.instasprite_be.feed.entity.QBookmark.*;
 import static org.olaz.instasprite_be.feed.entity.QPost.*;
 import static org.olaz.instasprite_be.feed.entity.QPostLike.*;
 import static org.olaz.instasprite_be.follow.entity.QFollow.*;
-//import static org.olaz.instasprite_be.hashtag.entity.QHashtagPost.*;
 import static org.olaz.instasprite_be.member.entity.QMember.*;
 
 import java.util.List;
@@ -26,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.olaz.instasprite_be.feed.dto.PostDto;
 import org.olaz.instasprite_be.feed.dto.QPostDto;
+import org.olaz.instasprite_be.feed.entity.PostStatus;
 
 @RequiredArgsConstructor
 public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
@@ -51,7 +51,8 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
-			.where(post.member.id.in(getFollowingMemberIdsByMemberId(memberId)))
+			.where(post.status.eq(PostStatus.PUBLISHED)
+				.and(post.member.id.in(getFollowingMemberIdsByMemberId(memberId))))
 			.offset(pageable.getOffset())
 			.limit(pageable.getPageSize())
 			.orderBy(post.id.desc())
@@ -61,7 +62,8 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 		final long total = queryFactory
 			.selectFrom(post)
 			.innerJoin(post.member, member)
-			.where(post.member.id.in(getFollowingMemberIdsByMemberId(memberId)))
+			.where(post.status.eq(PostStatus.PUBLISHED)
+				.and(post.member.id.in(getFollowingMemberIdsByMemberId(memberId))))
 			.fetch()
 			.size();
 
@@ -84,7 +86,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 				isFollowing(memberId)
 			))
 			.from(post)
-			.where(post.id.eq(postId))
+			.where(post.id.eq(postId).and(post.status.eq(PostStatus.PUBLISHED)))
 			.fetchOne());
 	}
 
@@ -101,7 +103,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 				post.commentFlag
 			))
 			.from(post)
-			.where(post.id.eq(postId))
+			.where(post.id.eq(postId).and(post.status.eq(PostStatus.PUBLISHED)))
 			.fetchOne());
 	}
 
@@ -123,13 +125,13 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
-			.where(post.id.in(postIds))
+			.where(post.status.eq(PostStatus.PUBLISHED).and(post.id.in(postIds)))
 			.orderBy(post.id.desc())
 			.fetch();
 
 		final long total = queryFactory
 			.selectFrom(post)
-			.where(post.id.in(postIds))
+			.where(post.status.eq(PostStatus.PUBLISHED).and(post.id.in(postIds)))
 			.fetchCount();
 
 		return new PageImpl<>(postDtos, pageable, total);
@@ -152,6 +154,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.offset(pageable.getOffset())
 			.limit(pageable.getPageSize())
 			.orderBy(post.id.desc())
@@ -159,6 +162,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 
 		final long total = queryFactory
 			.selectFrom(post)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.fetchCount();
 
 		return new PageImpl<>(postDtos, pageable, total);
@@ -178,6 +182,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.offset(pageable.getOffset())
 			.limit(pageable.getPageSize())
 			.orderBy(post.id.desc())
@@ -185,6 +190,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 
 		final long total = queryFactory
 			.selectFrom(post)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.fetchCount();
 
 		return new PageImpl<>(postDtos, pageable, total);
@@ -207,7 +213,8 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
-			.where(cursor == null ? null : post.id.lt(cursor))
+			.where(post.status.eq(PostStatus.PUBLISHED)
+				.and(cursor == null ? null : post.id.lt(cursor)))
 			.orderBy(post.id.desc())
 			.limit(size + 1)
 			.fetch();
@@ -227,7 +234,8 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
-			.where(cursor == null ? null : post.id.lt(cursor))
+			.where(post.status.eq(PostStatus.PUBLISHED)
+				.and(cursor == null ? null : post.id.lt(cursor)))
 			.orderBy(post.id.desc())
 			.limit(size + 1)
 			.fetch();
@@ -235,7 +243,8 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 
 	@Override
 	public Page<PostDto> searchPostDtoByContentContains(String content, Pageable pageable, Long memberId) {
-		final BooleanExpression predicate = post.content.containsIgnoreCase(content);
+		final BooleanExpression predicate = post.status.eq(PostStatus.PUBLISHED)
+			.and(post.content.containsIgnoreCase(content));
 
 		final List<PostDto> postDtos = queryFactory
 			.select(new QPostDto(
@@ -323,6 +332,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.orderBy(post.postLikes.size().desc(), post.id.desc())
 			.limit(1)
 			.fetchFirst();
@@ -344,13 +354,13 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
-			.where(post.id.in(postIds))
+			.where(post.status.eq(PostStatus.PUBLISHED).and(post.id.in(postIds)))
 			.orderBy(post.id.desc())
 			.fetch();
 
 		final long total = queryFactory
 			.selectFrom(post)
-			.where(post.id.in(postIds))
+			.where(post.status.eq(PostStatus.PUBLISHED).and(post.id.in(postIds)))
 			.fetchCount();
 
 		return new PageImpl<>(postDtos, pageable, total);
@@ -372,6 +382,7 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 			))
 			.from(post)
 			.innerJoin(post.member, member)
+			.where(post.status.eq(PostStatus.PUBLISHED))
 			.orderBy(post.postLikes.size().desc(), post.id.desc())
 			.limit(limit)
 			.fetch();

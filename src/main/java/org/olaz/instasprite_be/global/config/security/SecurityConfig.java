@@ -80,7 +80,9 @@ public class SecurityConfig {
 
         "/api/v1/search/trending/without",
 
-        "/api/v1/follow/*/counts/without"
+        "/api/v1/follow/*/counts/without",
+        
+        "/api/v1/local-storage/**"
     };
 
     @Bean

@@ -7,12 +7,13 @@ import java.util.List;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -50,6 +51,10 @@ public class Post {
 	@Column(name = "post_uploaded_at")
 	private LocalDateTime uploadDate;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "post_status")
+	private PostStatus status;
+
 	@OneToMany(mappedBy = "post")
 	private List<Comment> comments = new ArrayList<>();
 
@@ -65,17 +70,23 @@ public class Post {
 	@Column(name = "post_comments_enabled")
 	private boolean commentFlag;
 
-
 	@Builder
-	public Post(Member member, String content, boolean commentFlag) {
+	public Post(Member member, String content, boolean commentFlag, PostStatus status) {
 		this.member = member;
 		this.content = content;
 		this.commentFlag = commentFlag;
+		this.status = status != null ? status : PostStatus.PUBLISHED;
 	}
 
 	public void update(String content, boolean commentFlag) {
 		this.content = content;
 		this.commentFlag = commentFlag;
+	}
+
+	public void publish(String content, boolean commentFlag) {
+		this.content = content;
+		this.commentFlag = commentFlag;
+		this.status = PostStatus.PUBLISHED;
 	}
 
 }

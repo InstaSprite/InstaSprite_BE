@@ -30,6 +30,6 @@ public class HashtagEventListener {
 	@ApplicationModuleListener
 	void onPostDeleted(PostDeletedEvent event) {
 		log.info("Hashtag cleanup for deleted post: postId={}", event.postId());
-		hashtagService.unregisterHashtags(event.postId(), event.hashtags());
+		// Hashtags are unregistered synchronously in PostService to prevent TransientObjectException
 	}
 }

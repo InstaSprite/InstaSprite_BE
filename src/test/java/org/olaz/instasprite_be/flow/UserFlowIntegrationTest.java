@@ -2,7 +2,6 @@ package org.olaz.instasprite_be.flow;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,7 +16,6 @@ import org.olaz.instasprite_be.member.dto.LocalRegisterRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -79,26 +77,33 @@ public class UserFlowIntegrationTest extends BaseIntegrationTest {
         String tokenB = loginBResponse.path("data").path("accessToken").asText();
         assertThat(tokenB).isNotBlank();
 
-        // 4. User A Creates a Post
-        byte[] validPng = new byte[] {
-            (byte)0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-            0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08,
-            0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, (byte)0xC4, (byte)0x89, 0x00, 0x00, 0x00, 0x0A, 0x49,
-            0x44, 0x41, 0x54, 0x78, (byte)0x9C, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01,
-            0x0D, 0x0A, 0x2D, (byte)0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, (byte)0xAE,
-            0x42, 0x60, (byte)0x82
-        };
-        MockMultipartFile dummyFile = new MockMultipartFile("postImages", "dummy.png", "image/png", validPng);
-        
-        mockMvc.perform(multipart("/api/v1/posts")
-                        .file(dummyFile)
-                        .param("content", "Hello world from User A!")
-                        .param("commentFlag", "true")
+        // 4. User A Creates a Post (two-step: upload-init → commit)
+        String initBody = "{\"files\":[{\"contentType\":\"image/png\"}]}";
+        MvcResult initResult = mockMvc.perform(post("/api/v1/posts/upload-init")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(initBody)
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode initResponse = objectMapper.readTree(initResult.getResponse().getContentAsString());
+        Long postId = initResponse.path("data").path("postId").asLong();
+        assertThat(postId).isGreaterThan(0);
+
+        String commitBody = objectMapper.writeValueAsString(
+                java.util.Map.of(
+                        "postId", postId,
+                        "content", "Hello world from User A!",
+                        "commentFlag", true,
+                        "hashtags", java.util.List.of()
+                ));
+        mockMvc.perform(post("/api/v1/posts/commit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(commitBody)
                         .header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk());
-        
+
         assertThat(postRepository.count()).isEqualTo(1);
-        Long postId = postRepository.findAll().get(0).getId();
 
         // 5. User B Follows User A
         mockMvc.perform(post("/api/v1/{followMemberUsername}/follow", "user_a")

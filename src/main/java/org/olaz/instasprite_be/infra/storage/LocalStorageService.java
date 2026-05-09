@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.extern.slf4j.Slf4j;
+
 import org.olaz.instasprite_be.global.error.exception.FileConvertFailException;
 
 @Slf4j
@@ -32,7 +34,7 @@ public class LocalStorageService implements StorageService {
             final Path target = Paths.get(baseUploadDir, filename);
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
             log.info("Saved image locally at {}", target);
-            return filename; // For local storage, URL is just the filename relative to the static path
+            return filename;
         } catch (IOException e) {
             log.error("Failed to save local image {}", filename, e);
             throw new FileConvertFailException();
@@ -48,5 +50,16 @@ public class LocalStorageService implements StorageService {
         } catch (IOException e) {
             log.warn("Failed to delete local image {}", filename, e);
         }
+    }
+
+    @Override
+    public String generatePresignedPutUrl(String key, String contentType, Duration expiration) {
+        return "/api/v1/local-storage/" + key;
+    }
+
+    @Override
+    public boolean exists(String filename) {
+        Path target = Paths.get(baseUploadDir, filename);
+        return Files.exists(target);
     }
 }

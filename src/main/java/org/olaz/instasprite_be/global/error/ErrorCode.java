@@ -80,6 +80,9 @@ public enum ErrorCode {
     POST_IMAGES_AND_ALT_TEXTS_MISMATCH(400, "P005", "Number of post images and alt texts must match."),
     POST_TAGS_EXCEED(400, "P006", "You can tag up to 20 users."),
     POST_IMAGE_REQUIRED(400, "P007", "At least one image is required for post."),
+    POST_UPLOAD_INCOMPLETE(400, "P009", "Some images were not uploaded to storage."),
+    POST_NOT_IN_UPLOADING_STATUS(400, "P010", "Post is not in uploading status."),
+    POST_CONTENT_TYPE_NOT_SUPPORTED(400, "P011", "Unsupported content type for post image."),
 
     // Bookmark
     BOOKMARK_ALREADY_EXIST(400, "BK001", "Post already bookmarked."),

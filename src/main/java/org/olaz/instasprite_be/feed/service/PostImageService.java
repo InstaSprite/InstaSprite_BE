@@ -9,11 +9,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
 
-//import org.olaz.instasprite_be.feed.dto.PostImageTagRequest;
 import org.olaz.instasprite_be.feed.entity.Post;
 import org.olaz.instasprite_be.feed.entity.PostImage;
 import org.olaz.instasprite_be.feed.repository.PostImageRepository;
 import org.olaz.instasprite_be.global.vo.Image;
+import org.olaz.instasprite_be.global.vo.ImageType;
 import org.olaz.instasprite_be.infra.storage.ImageUploader;
 
 @Service
@@ -23,13 +23,11 @@ public class PostImageService {
 
 	private final ImageUploader uploader;
 	private final PostImageRepository postImageRepository;
-//	private final PostTagService postTagService;
 
 	@Transactional
 	public void deleteAll(Post post) {
 		final List<PostImage> postImages = postImageRepository.findAllByPost(post);
 		postImages.forEach(pi -> uploader.deleteImage(pi.getImage(), "post"));
-//		postTagService.deleteAll(postImages);
 		postImageRepository.deleteAll(postImages);
 	}
 
@@ -43,24 +41,39 @@ public class PostImageService {
 		for (int i = 0; i < images.size(); i++) {
 			post.getPostImages().add(new PostImage(post, images.get(i), altTexts.get(i)));
 		}
-
-//		if (!tags.isEmpty()) {
-//			linkWithTags(tags, post);
-//		}
-//		postTagService.saveAll(tags);
 	}
 
-//	private void linkWithTags(List<PostImageTagRequest> postImageTags, Post post) {
-//		final List<Long> postImageIds = postImageRepository.findAllByPost(post).stream()
-//			.map(PostImage::getId)
-//			.toList();
-//		int idx = postImageTags.get(0).getId().intValue();
-//
-//		for (PostImageTagRequest postImageTag : postImageTags) {
-//			if (idx != postImageTag.getId())
-//				idx = postImageTag.getId().intValue();
-//			postImageTag.setId(postImageIds.get(idx));
-//		}
-//	}
+	@Transactional
+	public void saveAllFromKeys(Post post, List<String> keys, List<String> contentTypes, List<Integer> widths, List<Integer> heights, List<String> altTexts) {
+		for (int i = 0; i < keys.size(); i++) {
+			String key = keys.get(i);
+			String ct = contentTypes.get(i);
+			Integer width = (widths != null && i < widths.size() && widths.get(i) != null) ? widths.get(i) : 1080;
+			Integer height = (heights != null && i < heights.size() && heights.get(i) != null) ? heights.get(i) : 1080;
+			String altText = (altTexts != null && i < altTexts.size()) ? altTexts.get(i) : null;
 
+			String extension = ct.substring(ct.indexOf('/') + 1).toUpperCase();
+			if ("JPG".equals(extension)) {
+				extension = "JPEG";
+			}
+
+			Image image = Image.builder()
+				.imageUrl(key)
+				.imageType(ImageType.valueOf(extension))
+				.imageName("post_" + i)
+				.imageUUID(key)
+				.imageWidth(width)
+				.imageHeight(height)
+				.build();
+
+			PostImage postImage = PostImage.builder()
+				.post(post)
+				.image(image)
+				.altText(altText)
+				.build();
+
+			postImageRepository.save(postImage);
+			post.getPostImages().add(postImage);
+		}
+	}
 }

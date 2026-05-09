@@ -62,7 +62,8 @@ public enum ResultCode {
 	UNBLOCK_SUCCESS(200, "B002", "Member unblocked successfully."),
 
 	// Post
-	CREATE_POST_SUCCESS(200, "P001", "Post uploaded successfully."),
+	UPLOAD_INIT_SUCCESS(200, "P001", "Upload session initialized."),
+	COMMIT_POST_SUCCESS(200, "P013", "Post committed successfully."),
 	DELETE_POST_SUCCESS(200, "P002", "Post deleted successfully."),
 	UPDATE_POST_SUCCESS(200, "P003", "Post updated successfully."),
 	GET_POST_SUCCESS(200, "P004", "Retrieved post."),
