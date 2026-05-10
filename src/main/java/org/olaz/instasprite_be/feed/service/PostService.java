@@ -83,6 +83,7 @@ public class PostService {
 		List<String> contentTypes = new ArrayList<>();
 		List<Integer> widths = new ArrayList<>();
 		List<Integer> heights = new ArrayList<>();
+		List<String> dominantColors = new ArrayList<>();
 
 		for (int i = 0; i < request.getFiles().size(); i++) {
 			PostUploadInitRequest.FileInfo fileInfo = request.getFiles().get(i);
@@ -95,10 +96,11 @@ public class PostService {
 			contentTypes.add(fileInfo.getContentType());
 			widths.add(fileInfo.getWidth());
 			heights.add(fileInfo.getHeight());
+			dominantColors.add(fileInfo.getDominantColor());
 			uploads.add(new PostUploadInitResponse.UploadTarget(key, url));
 		}
 
-		postImageService.saveAllFromKeys(post, keys, contentTypes, widths, heights, null);
+		postImageService.saveAllFromKeys(post, keys, contentTypes, widths, heights, dominantColors, null);
 
 		return new PostUploadInitResponse(post.getId(), uploads);
 	}

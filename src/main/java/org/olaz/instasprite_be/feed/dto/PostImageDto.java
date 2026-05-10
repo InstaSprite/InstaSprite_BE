@@ -23,18 +23,20 @@ public class PostImageDto {
 	private String altText;
 	private Integer imageWidth;
 	private Integer imageHeight;
+	private String dominantColor;
 //	@Setter
 //    private List<PostTagDto> postTags = new ArrayList<>();
 
 	@QueryProjection
 	public PostImageDto(Long postId, Long id, String postImageUrl, String altText, Integer imageWidth,
-		Integer imageHeight) {
+		Integer imageHeight, String dominantColor) {
 		this.postId = postId;
 		this.id = id;
 		this.postImageUrl = postImageUrl;
 		this.altText = altText;
 		this.imageWidth = imageWidth;
 		this.imageHeight = imageHeight;
+		this.dominantColor = dominantColor;
 	}
 
 }

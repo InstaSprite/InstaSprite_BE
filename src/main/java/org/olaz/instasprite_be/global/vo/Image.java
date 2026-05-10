@@ -20,6 +20,9 @@ public class Image {
 	@Column(columnDefinition = "VARCHAR(500)")
 	private String imageUrl;
 
+	@Column(columnDefinition = "VARCHAR(7)")
+	private String dominantColor;
+
 	@Enumerated(EnumType.STRING)
 	private ImageType imageType;
 

@@ -44,12 +44,13 @@ public class PostImageService {
 	}
 
 	@Transactional
-	public void saveAllFromKeys(Post post, List<String> keys, List<String> contentTypes, List<Integer> widths, List<Integer> heights, List<String> altTexts) {
+	public void saveAllFromKeys(Post post, List<String> keys, List<String> contentTypes, List<Integer> widths, List<Integer> heights, List<String> dominantColors, List<String> altTexts) {
 		for (int i = 0; i < keys.size(); i++) {
 			String key = keys.get(i);
 			String ct = contentTypes.get(i);
 			Integer width = (widths != null && i < widths.size() && widths.get(i) != null) ? widths.get(i) : 1080;
 			Integer height = (heights != null && i < heights.size() && heights.get(i) != null) ? heights.get(i) : 1080;
+			String domColor = (dominantColors != null && i < dominantColors.size()) ? dominantColors.get(i) : null;
 			String altText = (altTexts != null && i < altTexts.size()) ? altTexts.get(i) : null;
 
 			String extension = ct.substring(ct.indexOf('/') + 1).toUpperCase();
@@ -64,6 +65,7 @@ public class PostImageService {
 				.imageUUID(key)
 				.imageWidth(width)
 				.imageHeight(height)
+				.dominantColor(domColor)
 				.build();
 
 			PostImage postImage = PostImage.builder()

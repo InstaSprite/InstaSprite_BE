@@ -40,5 +40,8 @@ public class PostUploadInitRequest {
 
 		@Schema(description = "Image height in pixels", example = "1080")
 		private Integer height = 1080;
+
+		@Schema(description = "Dominant color hex string", example = "#FF5733")
+		private String dominantColor;
 	}
 }
