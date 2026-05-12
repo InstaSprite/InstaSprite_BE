@@ -5,5 +5,6 @@ public record CommentCreatedEvent(
 	Long postId,
 	Long postOwnerMemberId,
 	Long commenterMemberId,
+	Long parentCommentOwnerId,
 	String content
 ) {}

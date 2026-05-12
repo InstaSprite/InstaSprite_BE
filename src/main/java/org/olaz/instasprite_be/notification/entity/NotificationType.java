@@ -4,5 +4,6 @@ public enum NotificationType {
     LIKE,
     FOLLOW,
     MENTION,
-    SYSTEM
+    SYSTEM,
+    COMMENT
 }

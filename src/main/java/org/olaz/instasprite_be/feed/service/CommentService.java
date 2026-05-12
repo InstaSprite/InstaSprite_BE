@@ -80,8 +80,10 @@ public class CommentService {
 			throw new CantUploadReplyException();
 		}
 
+		Long parentCommentOwnerId = isRootComment ? null : parent.get().getMember().getId();
+
 		eventPublisher.publish(new CommentCreatedEvent(
-			comment.getId(), post.getId(), post.getMember().getId(), loginMember.getId(), comment.getContent()));
+			comment.getId(), post.getId(), post.getMember().getId(), loginMember.getId(), parentCommentOwnerId, comment.getContent()));
 			
 		final List<String> mentionedUsernames = stringExtractUtil.extractMentions(comment.getContent());
 		if (!mentionedUsernames.isEmpty()) {
