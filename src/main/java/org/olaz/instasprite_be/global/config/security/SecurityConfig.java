@@ -58,7 +58,8 @@ public class SecurityConfig {
         "/api/v1/auth/password/forgot",
         "/api/v1/auth/password/reset",
 
-        "/actuator/**",
+        "/actuator/health",
+        "/actuator/info",
 
         "/images/**",
 
@@ -173,7 +174,7 @@ public class SecurityConfig {
             "http://localhost:*",      
             "https://localhost:*",     
             "http://euler.olaz.io.vn:*",
-            "*"                        
+            "https://instasprite.olaz.io.vn"
         ));
         
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));

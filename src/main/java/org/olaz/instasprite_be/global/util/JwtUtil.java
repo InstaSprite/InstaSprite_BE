@@ -47,6 +47,11 @@ public class JwtUtil {
             @Value("${jwt.access-token-expires}") long accessTokenValidity,
             @Value("${jwt.refresh-token-expires}") long refreshTokenValidity
     ) {
+        if (secret.length() < 64) {
+            throw new IllegalArgumentException(
+                "JWT secret key must be at least 64 characters (512 bits) for HS512. Current length: " + secret.length()
+            );
+        }
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessTokenValidity = accessTokenValidity;
         this.refreshTokenValidity = refreshTokenValidity;

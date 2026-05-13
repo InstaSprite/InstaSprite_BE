@@ -88,18 +88,19 @@ public class GoogleOAuthService {
         try {
             log.info("Starting Google login process");
             GoogleUserInfo googleUserInfo = verifyGoogleToken(idToken);
-            log.info("Google token verified for user: {}", googleUserInfo.getEmail());
+            log.debug("Google token verified for user: {}***", 
+                googleUserInfo.getEmail().substring(0, Math.min(3, googleUserInfo.getEmail().indexOf('@'))));
 
             boolean isFirstTime = !memberRepository.existsByGoogleId(googleUserInfo.getGoogleId());
-            log.info("Is first time user: {}", isFirstTime);
+            log.debug("Is first time user: {}", isFirstTime);
             
             Member member = memberRepository.findByGoogleId(googleUserInfo.getGoogleId())
                     .orElseGet(() -> {
-                        log.info("Creating new user for Google ID: {}", googleUserInfo.getGoogleId());
+                        log.info("Creating new user for Google account");
                         return createGoogleUser(googleUserInfo);
                     });
 
-            log.info("Member found/created with ID: {}, Username: {}", member.getId(), member.getUsername());
+            log.debug("Member found/created with ID: {}", member.getId());
 
             if (member.getProvider() == MemberProvider.GOOGLE && googleUserInfo.isEmailVerified()) {
                 if (!member.isEmailVerified()) {
