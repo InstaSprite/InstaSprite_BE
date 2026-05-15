@@ -104,7 +104,7 @@ public class PostController {
 	@GetMapping
 	public ResponseEntity<ResultResponse> getPostPage(
 			@Parameter(description = "Cursor (post ID) for pagination", example = "100") @RequestParam(required = false) Long cursor) {
-		final CursorPageResponse<PostDto> response = postFeedService.getPostDtoWithCursor(cursor, BASE_POST_SIZE);
+		final CursorPageResponse<PostDto> response = postFeedService.getFollowedPostDtoWithCursor(cursor, BASE_POST_SIZE);
 
 		return ResponseEntity.ok(ResultResponse.of(GET_POST_PAGE_SUCCESS, response));
 	}

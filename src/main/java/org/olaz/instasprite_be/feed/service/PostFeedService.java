@@ -88,6 +88,20 @@ public class PostFeedService {
 		return CursorPageResponse.of(postDtos, nextCursor);
 	}
 
+	public CursorPageResponse<PostDto> getFollowedPostDtoWithCursor(Long cursor, int size) {
+		final Member loginMember = authUtil.getLoginMember();
+		final List<PostDto> postDtos = postRepository.findFollowedPostDtoWithCursor(cursor, size, loginMember.getId());
+
+		Long nextCursor = null;
+		if (postDtos.size() > size) {
+			nextCursor = postDtos.get(size - 1).getPostId();
+			postDtos.remove(size);
+		}
+
+		setContents(loginMember, postDtos);
+		return CursorPageResponse.of(postDtos, nextCursor);
+	}
+
 	@Cacheable(value = CacheKey.PUBLIC_FEED, key = "#cursor == null ? 'null:' + #size : #cursor + ':' + #size")
 	public CursorPageResponse<PostDto> getPostDtoWithoutLoginWithCursor(Long cursor, int size) {
 		final List<PostDto> postDtos = postRepository.findAllPostDtoWithoutLoginWithCursor(cursor, size);

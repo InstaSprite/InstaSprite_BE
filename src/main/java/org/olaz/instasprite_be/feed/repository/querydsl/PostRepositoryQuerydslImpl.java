@@ -221,6 +221,31 @@ public class PostRepositoryQuerydslImpl implements PostRepositoryQuerydsl {
 	}
 
 	@Override
+	public List<PostDto> findFollowedPostDtoWithCursor(Long cursor, int size, Long memberId) {
+		return queryFactory
+			.select(new QPostDto(
+				post.id,
+				post.content,
+				post.uploadDate,
+				post.member,
+				post.comments.size(),
+				post.postLikes.size(),
+				isExistBookmarkWherePostEqMemberIdEq(memberId),
+				isExistPostLikeWherePostEqAndMemberIdEq(memberId),
+				post.commentFlag,
+				isFollowing(memberId)
+			))
+			.from(post)
+			.innerJoin(post.member, member)
+			.where(post.status.eq(PostStatus.PUBLISHED)
+				.and(post.member.id.in(getFollowingMemberIdsByMemberId(memberId)))
+				.and(cursor == null ? null : post.id.lt(cursor)))
+			.orderBy(post.id.desc())
+			.limit(size + 1)
+			.fetch();
+	}
+
+	@Override
 	public List<PostDto> findAllPostDtoWithoutLoginWithCursor(Long cursor, int size) {
 		return queryFactory
 			.select(new QPostDto(
