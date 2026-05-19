@@ -9,7 +9,7 @@ import org.olaz.instasprite_be.member.entity.Member;
 import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.member.exception.EmailAlreadyRegisteredException;
 import org.olaz.instasprite_be.member.exception.InvalidCredentialsException;
-import org.olaz.instasprite_be.member.exception.ProviderMismatchException;
+import org.olaz.instasprite_be.member.exception.GoogleOnlyNoPasswordException;
 import org.olaz.instasprite_be.member.exception.TotpInvalidCodeException;
 import org.olaz.instasprite_be.member.exception.TotpRequiredException;
 import org.olaz.instasprite_be.member.exception.UsernameAlreadyExistException;
@@ -68,8 +68,9 @@ public class LocalAuthService {
         Member member = findByIdentifier(request.getIdentifier())
                 .orElseThrow(InvalidCredentialsException::new);
 
-        if (member.getProvider() != MemberProvider.LOCAL) {
-            throw new ProviderMismatchException();
+        // GOOGLE-only members (no password set) cannot log in locally
+        if (member.getProvider() == MemberProvider.GOOGLE && !member.hasLocalCredentials()) {
+            throw new GoogleOnlyNoPasswordException();
         }
 
         if (member.getPassword() == null || !passwordEncoder.matches(request.getPassword(), member.getPassword())) {

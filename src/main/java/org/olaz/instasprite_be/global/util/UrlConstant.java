@@ -44,6 +44,7 @@ public class UrlConstant {
     public static final String AUTH_PASSWORD = AUTH + "/password";
     public static final String AUTH_PASSWORD_FORGOT = AUTH_PASSWORD + "/forgot";   // POST - request password reset
     public static final String AUTH_PASSWORD_RESET = AUTH_PASSWORD + "/reset";    // POST - reset password with temp password
+    public static final String AUTH_PASSWORD_SET = AUTH_PASSWORD + "/set";        // POST - set password for Google-only account
 
     // ============================================
     // MEMBERS URLs (Users) - "/accounts" mapping in controllers

@@ -162,4 +162,25 @@ public class Member {
         this.password = password;
     }
 
+    /** Link a Google identity to this LOCAL account (upgrade to LINKED). */
+    public void linkGoogle(String googleId) {
+        this.googleId = googleId;
+        this.provider = MemberProvider.LINKED;
+    }
+
+    /** Set a local password for a GOOGLE-only account (upgrade to LINKED). */
+    public void linkLocal(String encodedPassword) {
+        this.password = encodedPassword;
+        this.provider = MemberProvider.LINKED;
+    }
+
+    public boolean hasLocalCredentials() {
+        return this.password != null;
+    }
+
+    public boolean hasGoogleCredentials() {
+        return this.googleId != null;
+    }
+
+
 }

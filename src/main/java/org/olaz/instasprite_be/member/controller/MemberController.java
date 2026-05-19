@@ -29,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.olaz.instasprite_be.member.dto.EditProfileRequest;
 import org.olaz.instasprite_be.member.dto.EditProfileResponse;
 import org.olaz.instasprite_be.member.dto.MenuMemberProfile;
+import org.olaz.instasprite_be.member.dto.SetPasswordRequest;
 import org.olaz.instasprite_be.member.service.MemberService;
 import org.olaz.instasprite_be.global.result.ResultResponse;
 
@@ -109,6 +110,19 @@ public class MemberController {
 		memberService.editProfile(editProfileRequest);
 
 		return ResponseEntity.ok(ResultResponse.of(EDIT_PROFILE_SUCCESS));
+	}
+
+	@Operation(summary = "Set password for Google-only account")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "M040 - Password was set successfully."),
+		@ApiResponse(responseCode = "400", description = "G003 - Already has a password or invalid input."),
+		@ApiResponse(responseCode = "401", description = "M003 - Login required.")
+	})
+	@PostMapping(value = AUTH_PASSWORD_SET)
+	public ResponseEntity<ResultResponse> setPassword(@Valid @RequestBody SetPasswordRequest request) {
+		memberService.setPasswordForGoogleAccount(request);
+
+		return ResponseEntity.ok(ResultResponse.of(SET_PASSWORD_SUCCESS));
 	}
 
 }

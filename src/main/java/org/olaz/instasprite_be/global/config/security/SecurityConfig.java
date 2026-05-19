@@ -83,7 +83,9 @@ public class SecurityConfig {
 
         "/api/v1/follow/*/counts/without",
         
-        "/api/v1/local-storage/**"
+        "/api/v1/local-storage/**",
+
+        "/error"
     };
 
     @Bean

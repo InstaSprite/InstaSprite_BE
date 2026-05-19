@@ -52,6 +52,8 @@ public enum ErrorCode {
     PASSWORD_RESET_TOKEN_INVALID(400, "M022", "Invalid password reset token."),
     PASSWORD_RESET_TOKEN_EXPIRED(400, "M023", "Password reset token has expired."),
     PASSWORD_SAME_AS_OLD(400, "M024", "New password cannot be the same as old password."),
+    ACCOUNT_LINK_EMAIL_NOT_VERIFIED(400, "M025", "Cannot link accounts: please verify your email first."),
+    ACCOUNT_GOOGLE_ONLY_NO_PASSWORD(400, "M026", "This account uses Google Sign-In. Please sign in with Google or set a password in Settings."),
 
     // Follow
     FOLLOW_ALREADY_EXIST(400, "F001", "User already followed."),

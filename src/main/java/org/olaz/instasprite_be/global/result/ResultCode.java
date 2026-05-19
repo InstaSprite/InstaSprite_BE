@@ -32,6 +32,7 @@ public enum ResultCode {
 	FCM_TOKEN_DELETE_SUCCESS(200, "M037", "FCM token was deleted."),
 	PASSWORD_RESET_EMAIL_SENT(200, "M038", "Password reset email was sent."),
 	PASSWORD_RESET_SUCCESS(200, "M039", "Password was reset successfully."),
+	SET_PASSWORD_SUCCESS(200, "M040", "Password was set successfully."),
 
 	// Member - Profile
 	GET_USER_PROFILE_SUCCESS(200, "M010", "Retrieved user profile."),

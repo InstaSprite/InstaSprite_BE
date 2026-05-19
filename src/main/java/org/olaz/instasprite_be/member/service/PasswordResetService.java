@@ -61,8 +61,8 @@ public class PasswordResetService {
             return;
         }
 
-        // Google accounts cannot reset password — return silently to prevent enumeration
-        if (member.getProvider() == MemberProvider.GOOGLE) {
+        // Google-only accounts (no local password) cannot reset password — return silently to prevent enumeration
+        if (member.getProvider() == MemberProvider.GOOGLE && !member.hasLocalCredentials()) {
             log.debug("Password reset requested for Google account: {}", email);
             return;
         }

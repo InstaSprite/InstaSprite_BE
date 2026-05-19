@@ -6,12 +6,14 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.olaz.instasprite_be.member.dto.EditProfileRequest;
+import org.olaz.instasprite_be.member.dto.SetPasswordRequest;
 import org.olaz.instasprite_be.member.dto.EditProfileResponse;
 import org.olaz.instasprite_be.member.dto.MenuMemberProfile;
 import org.olaz.instasprite_be.member.entity.Member;
@@ -45,6 +47,7 @@ public class MemberService {
 	private final AuthUtil authUtil;
 	private final MemberRepository memberRepository;
 	private final ImageUploader imageUploader;
+	private final PasswordEncoder passwordEncoder;
 
 	@Cacheable(value = CacheKey.PROFILES, key = "T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
 	public MenuMemberProfile getMenuMemberProfile() {
@@ -108,6 +111,20 @@ public class MemberService {
 	 */
 	public boolean isUsernameAvailable(String username) {
 		return !memberRepository.existsByUsername(username);
+	}
+
+	/**
+	 * Set a local password for a Google-only account, upgrading it to LINKED.
+	 */
+	@Transactional
+	public void setPasswordForGoogleAccount(SetPasswordRequest request) {
+		final Member member = authUtil.getLoginMember();
+		if (member.hasLocalCredentials()) {
+			throw new org.olaz.instasprite_be.global.error.exception.BusinessException(INPUT_VALUE_INVALID);
+		}
+		member.linkLocal(passwordEncoder.encode(request.getPassword()));
+		memberRepository.save(member);
+		log.info("Password set for Google-only member: {}", member.getUsername());
 	}
 
 	// ── Private helpers ──────────────────────────────────────

@@ -10,6 +10,7 @@ import org.olaz.instasprite_be.member.dto.GoogleUserInfo;
 import org.olaz.instasprite_be.member.dto.JwtDto;
 import org.olaz.instasprite_be.member.entity.Member;
 import org.olaz.instasprite_be.global.enums.MemberProvider;
+import org.olaz.instasprite_be.member.exception.AccountLinkEmailNotVerifiedException;
 import org.olaz.instasprite_be.member.exception.TotpInvalidCodeException;
 import org.olaz.instasprite_be.member.exception.TotpRequiredException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -81,7 +83,9 @@ public class GoogleOAuthService {
     }
 
     /**
-     * Login or register user with Google account
+     * Login or register user with Google account.
+     * If the Google ID is not found but the email matches an existing LOCAL account
+     * with a verified email, the accounts are automatically linked.
      */
     @Transactional
     public JwtDto loginWithGoogle(String idToken, String otpCode) {
@@ -91,22 +95,53 @@ public class GoogleOAuthService {
             log.debug("Google token verified for user: {}***", 
                 googleUserInfo.getEmail().substring(0, Math.min(3, googleUserInfo.getEmail().indexOf('@'))));
 
-            boolean isFirstTime = !memberRepository.existsByGoogleId(googleUserInfo.getGoogleId());
-            log.debug("Is first time user: {}", isFirstTime);
-            
-            Member member = memberRepository.findByGoogleId(googleUserInfo.getGoogleId())
-                    .orElseGet(() -> {
-                        log.info("Creating new user for Google account");
-                        return createGoogleUser(googleUserInfo);
-                    });
+            Member member;
+            boolean isFirstTime;
+
+            // 1. Try by googleId first (existing Google/LINKED user)
+            Optional<Member> byGoogleId = memberRepository.findByGoogleId(googleUserInfo.getGoogleId());
+
+            if (byGoogleId.isPresent()) {
+                member = byGoogleId.get();
+                isFirstTime = false;
+                log.debug("Found existing member by googleId: {}", member.getId());
+            } else {
+                // 2. Check if email already exists (potential LOCAL account to link)
+                Optional<Member> byEmail = memberRepository.findByEmail(googleUserInfo.getEmail());
+
+                if (byEmail.isPresent()) {
+                    Member existingMember = byEmail.get();
+
+                    if (existingMember.getProvider() == MemberProvider.LOCAL) {
+                        // Link Google to existing LOCAL account (requires verified email)
+                        if (!existingMember.isEmailVerified()) {
+                            throw new AccountLinkEmailNotVerifiedException();
+                        }
+                        existingMember.linkGoogle(googleUserInfo.getGoogleId());
+                        member = memberRepository.save(existingMember);
+                        isFirstTime = false;
+                        log.info("Linked Google account to existing LOCAL member: {}", member.getUsername());
+                    } else {
+                        // LINKED account that somehow lost googleId — shouldn't happen, but handle gracefully
+                        member = existingMember;
+                        isFirstTime = false;
+                        log.warn("Found member by email but not by googleId, provider={}", existingMember.getProvider());
+                    }
+                } else {
+                    // 3. Brand new user — create fresh Google account
+                    log.info("Creating new user for Google account");
+                    member = createGoogleUser(googleUserInfo);
+                    isFirstTime = true;
+                }
+            }
 
             log.debug("Member found/created with ID: {}", member.getId());
 
-            if (member.getProvider() == MemberProvider.GOOGLE && googleUserInfo.isEmailVerified()) {
-                if (!member.isEmailVerified()) {
-                    member.verifyEmail();
-                    memberRepository.save(member);
-                }
+            // Auto-verify email if Google says it's verified
+            if ((member.getProvider() == MemberProvider.GOOGLE || member.getProvider() == MemberProvider.LINKED)
+                    && googleUserInfo.isEmailVerified() && !member.isEmailVerified()) {
+                member.verifyEmail();
+                memberRepository.save(member);
             }
 
             if (member.isTotpEnabled()) {
