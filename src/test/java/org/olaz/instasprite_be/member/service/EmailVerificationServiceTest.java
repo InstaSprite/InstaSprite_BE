@@ -50,6 +50,7 @@ class EmailVerificationServiceTest {
     void setup() {
         ReflectionTestUtils.setField(emailVerificationService, "ttlMinutes", 30L);
         ReflectionTestUtils.setField(emailVerificationService, "from", "no-reply@test.com");
+        ReflectionTestUtils.setField(emailVerificationService, "self", emailVerificationService);
     }
 
     private Member createMember(MemberProvider provider, boolean emailVerified) {
@@ -98,15 +99,17 @@ class EmailVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("should throw EmailSendFailException if JavaMailSender fails")
+    @DisplayName("should not throw if JavaMailSender fails, allowing registration to proceed")
     void sendVerificationEmailForLocalMember_mailSenderFails_throws() {
         Member member = createMember(MemberProvider.LOCAL, false);
 
         given(memberRepository.findByIdForUpdate(1L)).willReturn(Optional.of(member));
         given(mailSender.createMimeMessage()).willThrow(new RuntimeException("Mail server down"));
 
-        assertThatThrownBy(() -> emailVerificationService.sendVerificationEmailForLocalMember(member))
-                .isInstanceOf(EmailSendFailException.class);
+        // Since it's @Async and catches exceptions, it shouldn't throw
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() ->
+            emailVerificationService.sendVerificationEmailForLocalMember(member)
+        );
     }
 
     @Test

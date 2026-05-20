@@ -35,6 +35,7 @@ import org.olaz.instasprite_be.member.dto.LocalRegisterRequest;
 import org.olaz.instasprite_be.member.entity.Member;
 import org.olaz.instasprite_be.global.enums.MemberProvider;
 import org.olaz.instasprite_be.member.exception.EmailAlreadyRegisteredException;
+import org.olaz.instasprite_be.member.exception.GoogleOnlyNoPasswordException;
 import org.olaz.instasprite_be.member.exception.InvalidCredentialsException;
 import org.olaz.instasprite_be.member.exception.ProviderMismatchException;
 import org.olaz.instasprite_be.member.exception.TotpInvalidCodeException;
@@ -219,8 +220,8 @@ class LocalAuthServiceTest {
         }
 
         @Test
-        @DisplayName("should throw when Google user tries local login")
-        void login_providerMismatch_throws() {
+        @DisplayName("should throw when Google-only user tries local login")
+        void login_googleOnlyNoPassword_throws() {
             Member googleMember = Member.builder()
                     .username("googleuser")
                     .name("Google User")
@@ -234,7 +235,36 @@ class LocalAuthServiceTest {
             given(memberRepository.findByUsername("googleuser")).willReturn(Optional.of(googleMember));
 
             assertThatThrownBy(() -> localAuthService.login(request))
-                    .isInstanceOf(ProviderMismatchException.class);
+                    .isInstanceOf(GoogleOnlyNoPasswordException.class);
+        }
+
+        @Test
+        @DisplayName("should login successfully for LINKED account")
+        void login_linkedAccount_success() {
+            Member linkedMember = Member.builder()
+                    .username("testuser")
+                    .name("Test User")
+                    .email("test@example.com")
+                    .password("encodedPassword")
+                    .provider(MemberProvider.LINKED)
+                    .build();
+            ReflectionTestUtils.setField(linkedMember, "id", 3L);
+
+            LocalLoginRequest request = new LocalLoginRequest("testuser", "password123", null);
+
+            given(memberRepository.findByUsername("testuser")).willReturn(Optional.of(linkedMember));
+            given(passwordEncoder.matches("password123", "encodedPassword")).willReturn(true);
+            given(jwtUtil.generateTokenDto(linkedMember)).willReturn(
+                    JwtDto.builder()
+                            .type("Bearer")
+                            .accessToken("access-token")
+                            .refreshToken("refresh-token")
+                            .build()
+            );
+
+            JwtDto result = localAuthService.login(request);
+
+            assertThat(result.getAccessToken()).isEqualTo("access-token");
         }
 
         @Test

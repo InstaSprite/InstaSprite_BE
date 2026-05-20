@@ -12,6 +12,8 @@ import static org.mockito.Mockito.verify;
 
 import java.util.Optional;
 
+import org.olaz.instasprite_be.member.exception.AccountLinkEmailNotVerifiedException;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -73,7 +75,6 @@ class GoogleOAuthServiceTest {
         Member existingMember = createGoogleMember();
         existingMember.verifyEmail();
         
-        given(memberRepository.existsByGoogleId("12345")).willReturn(true);
         given(memberRepository.findByGoogleId("12345")).willReturn(Optional.of(existingMember));
 
         JwtDto mockTokens = JwtDto.builder()
@@ -95,8 +96,8 @@ class GoogleOAuthServiceTest {
         GoogleUserInfo userInfo = createGoogleUserInfo();
         doReturn(userInfo).when(googleOAuthService).verifyGoogleToken("valid-token");
 
-        given(memberRepository.existsByGoogleId("12345")).willReturn(false);
         given(memberRepository.findByGoogleId("12345")).willReturn(Optional.empty());
+        given(memberRepository.findByEmail("test@gmail.com")).willReturn(Optional.empty());
         
         // Mock username generation logic (assuming username test does not exist)
         given(memberRepository.existsByUsername(anyString())).willReturn(false);
@@ -126,7 +127,6 @@ class GoogleOAuthServiceTest {
         Member member = createGoogleMember();
         member.enableTotp();
         
-        given(memberRepository.existsByGoogleId("12345")).willReturn(true);
         given(memberRepository.findByGoogleId("12345")).willReturn(Optional.of(member));
 
         assertThatThrownBy(() -> googleOAuthService.loginWithGoogle("valid-token", ""))
@@ -142,11 +142,67 @@ class GoogleOAuthServiceTest {
         Member member = createGoogleMember();
         member.enableTotp();
         
-        given(memberRepository.existsByGoogleId("12345")).willReturn(true);
         given(memberRepository.findByGoogleId("12345")).willReturn(Optional.of(member));
         given(totpService.verifyMemberCode(member, "000000")).willReturn(false);
 
         assertThatThrownBy(() -> googleOAuthService.loginWithGoogle("valid-token", "000000"))
                 .isInstanceOf(TotpInvalidCodeException.class);
+    }
+
+    @Test
+    @DisplayName("should automatically link Google to existing LOCAL account if email verified")
+    void loginWithGoogle_linkLocal_success() {
+        GoogleUserInfo userInfo = createGoogleUserInfo();
+        doReturn(userInfo).when(googleOAuthService).verifyGoogleToken("valid-token");
+
+        Member localMember = Member.builder()
+                .username("test")
+                .name("Test User")
+                .email("test@gmail.com")
+                .password("encoded_pass")
+                .provider(MemberProvider.LOCAL)
+                .build();
+        ReflectionTestUtils.setField(localMember, "id", 1L);
+        localMember.verifyEmail();
+
+        given(memberRepository.findByGoogleId("12345")).willReturn(Optional.empty());
+        given(memberRepository.findByEmail("test@gmail.com")).willReturn(Optional.of(localMember));
+
+        given(memberRepository.save(any(Member.class))).willReturn(localMember);
+
+        JwtDto mockTokens = JwtDto.builder()
+                .accessToken("access")
+                .refreshToken("refresh")
+                .build();
+        given(jwtUtil.generateTokenDto(localMember)).willReturn(mockTokens);
+
+        JwtDto result = googleOAuthService.loginWithGoogle("valid-token", null);
+
+        assertThat(result.getAccessToken()).isEqualTo("access");
+        assertThat(result.getIsFirstTime()).isFalse();
+        assertThat(localMember.getGoogleId()).isEqualTo("12345");
+        assertThat(localMember.getProvider()).isEqualTo(MemberProvider.LINKED);
+    }
+
+    @Test
+    @DisplayName("should throw AccountLinkEmailNotVerifiedException if linking to unverified LOCAL account")
+    void loginWithGoogle_linkLocal_unverified_throws() {
+        GoogleUserInfo userInfo = createGoogleUserInfo();
+        doReturn(userInfo).when(googleOAuthService).verifyGoogleToken("valid-token");
+
+        Member localMember = Member.builder()
+                .username("test")
+                .name("Test User")
+                .email("test@gmail.com")
+                .password("encoded_pass")
+                .provider(MemberProvider.LOCAL)
+                .build();
+        // Do not verify email
+
+        given(memberRepository.findByGoogleId("12345")).willReturn(Optional.empty());
+        given(memberRepository.findByEmail("test@gmail.com")).willReturn(Optional.of(localMember));
+
+        assertThatThrownBy(() -> googleOAuthService.loginWithGoogle("valid-token", null))
+                .isInstanceOf(AccountLinkEmailNotVerifiedException.class);
     }
 }

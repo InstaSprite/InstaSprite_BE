@@ -158,7 +158,7 @@ class HashtagServiceTest {
 
 			// then
 			verify(hashtagPostRepository).deleteAllByPostId(1L);
-			verify(hashtagRepository).deleteAllInBatch(List.of(hashtag));
+			verify(hashtagRepository).deleteAll(List.of(hashtag));
 		}
 	}
 }

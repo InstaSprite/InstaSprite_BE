@@ -27,8 +27,7 @@ class FollowIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private AuthUtil authUtil;
+
 
     @Test
     @DisplayName("Should block follow spam after hitting rate limit")

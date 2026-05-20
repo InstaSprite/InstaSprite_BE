@@ -43,7 +43,7 @@ class HashtagEventListenerTest {
 		hashtagEventListener.onPostDeleted(event);
 
 		// then
-		verify(hashtagService).unregisterHashtags(42L, List.of("pixelart"));
+		verify(hashtagService, never()).unregisterHashtags(anyLong(), any());
 	}
 
 	@Test

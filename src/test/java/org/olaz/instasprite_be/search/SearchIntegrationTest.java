@@ -24,8 +24,7 @@ class SearchIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private AuthUtil authUtil;
+
 
     @Test
     @DisplayName("Should block search spam after hitting rate limit")

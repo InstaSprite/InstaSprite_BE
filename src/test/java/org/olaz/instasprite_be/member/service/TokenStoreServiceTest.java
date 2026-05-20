@@ -7,8 +7,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
 
-import java.time.Duration;
-import java.util.Set;
+import java.util.Optional;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,9 +16,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-import org.olaz.instasprite_be.global.util.CacheKey;
+import org.olaz.instasprite_be.member.entity.Member;
+import org.olaz.instasprite_be.member.entity.RefreshToken;
+import org.olaz.instasprite_be.member.repository.MemberRepository;
+import org.olaz.instasprite_be.member.repository.RefreshTokenRepository;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TokenStoreService Unit Tests")
@@ -28,45 +30,53 @@ class TokenStoreServiceTest {
     private TokenStoreService tokenStoreService;
 
     @Mock
-    private RedisTemplate<String, Object> redisTemplate;
+    private RefreshTokenRepository refreshTokenRepository;
 
     @Mock
-    private ValueOperations<String, Object> valueOperations;
+    private MemberRepository memberRepository;
+
+    private Member createMember() {
+        Member member = Member.builder().build();
+        ReflectionTestUtils.setField(member, "id", 1L);
+        return member;
+    }
 
     @Test
-    @DisplayName("should save refresh token to Redis with correct key and TTL")
+    @DisplayName("should save refresh token to PostgreSQL")
     void saveRefreshToken_success() {
-        given(redisTemplate.opsForValue()).willReturn(valueOperations);
+        Member member = createMember();
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
 
         tokenStoreService.saveRefreshToken("1", "test-token", 1000L);
 
-        verify(valueOperations).set(
-                eq(CacheKey.REFRESH_TOKEN_PREFIX + "1:test-token"),
-                eq("active"),
-                eq(Duration.ofMillis(1000L))
-        );
+        verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 
     @Test
     @DisplayName("should return true if token was valid and removed")
     void isValidAndRemove_tokenExists_returnsTrue() {
-        given(redisTemplate.delete(CacheKey.REFRESH_TOKEN_PREFIX + "1:valid-token")).willReturn(true);
+        Member member = createMember();
+        RefreshToken token = RefreshToken.builder()
+                .member(member)
+                .expiresAt(LocalDateTime.now().plusDays(1))
+                .build();
+        
+        given(refreshTokenRepository.findByTokenHash(any(String.class))).willReturn(Optional.of(token));
 
         boolean result = tokenStoreService.isValidAndRemove("1", "valid-token");
 
         assertThat(result).isTrue();
-        verify(redisTemplate).delete(CacheKey.REFRESH_TOKEN_PREFIX + "1:valid-token");
+        verify(refreshTokenRepository).delete(token);
     }
 
     @Test
-    @DisplayName("should return false if token was not found in Redis")
+    @DisplayName("should return false if token was not found")
     void isValidAndRemove_tokenMissing_returnsFalse() {
-        given(redisTemplate.delete(CacheKey.REFRESH_TOKEN_PREFIX + "1:invalid-token")).willReturn(false);
+        given(refreshTokenRepository.findByTokenHash(any(String.class))).willReturn(Optional.empty());
 
         boolean result = tokenStoreService.isValidAndRemove("1", "invalid-token");
 
         assertThat(result).isFalse();
-        verify(redisTemplate).delete(CacheKey.REFRESH_TOKEN_PREFIX + "1:invalid-token");
     }
 
     @Test
@@ -74,27 +84,14 @@ class TokenStoreServiceTest {
     void revokeToken_success() {
         tokenStoreService.revokeToken("1", "logout-token");
 
-        verify(redisTemplate).delete(CacheKey.REFRESH_TOKEN_PREFIX + "1:logout-token");
+        verify(refreshTokenRepository).deleteByTokenHash(any(String.class));
     }
 
     @Test
     @DisplayName("should revoke all user tokens when reuse is detected")
     void revokeAllUserTokens_keysFound_deletesAll() {
-        Set<String> keys = Set.of("RT:1:token1", "RT:1:token2");
-        given(redisTemplate.keys(CacheKey.REFRESH_TOKEN_PREFIX + "1:*")).willReturn(keys);
-
         tokenStoreService.revokeAllUserTokens("1");
 
-        verify(redisTemplate).delete(keys);
-    }
-
-    @Test
-    @DisplayName("should do nothing if no tokens found when revoking all")
-    void revokeAllUserTokens_noKeysFound_doesNothing() {
-        given(redisTemplate.keys(CacheKey.REFRESH_TOKEN_PREFIX + "1:*")).willReturn(Set.of());
-
-        tokenStoreService.revokeAllUserTokens("1");
-
-        verify(redisTemplate, never()).delete(any(Set.class));
+        verify(refreshTokenRepository).deleteAllByMemberId(1L);
     }
 }

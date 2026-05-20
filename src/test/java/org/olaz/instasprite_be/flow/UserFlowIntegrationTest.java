@@ -28,14 +28,23 @@ public class UserFlowIntegrationTest extends BaseIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
+    private org.olaz.instasprite_be.feed.repository.PostRepository postRepository;
+
+    @org.springframework.beans.factory.annotation.Value("${app.upload.base-dir}")
+    private String baseUploadDir;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
-    private EmailVerificationService emailVerificationService;
+
 
     @Test
     @DisplayName("Simulate a full end-to-end user flow: register, login, post, follow, like, comment")
     void simulateFullUserFlow() throws Exception {
+        org.springframework.test.util.ReflectionTestUtils.setField(authUtil, "memberRepository", memberRepository);
+        org.mockito.Mockito.when(authUtil.getLoginMemberId()).thenCallRealMethod();
+        org.mockito.Mockito.when(authUtil.getLoginMember()).thenCallRealMethod();
+
         // 1. User A Registration
         LocalRegisterRequest userARegister = new LocalRegisterRequest(
                 "user_a", "User A", "user_a@example.com", "Password123"
@@ -57,6 +66,11 @@ public class UserFlowIntegrationTest extends BaseIntegrationTest {
         String tokenA = loginAResponse.path("data").path("accessToken").asText();
         assertThat(tokenA).isNotBlank();
 
+        memberRepository.findByUsername("user_a").ifPresent(m -> {
+            m.verifyEmail();
+            memberRepository.save(m);
+        });
+
         // 3. User B Registration & Login
         LocalRegisterRequest userBRegister = new LocalRegisterRequest(
                 "user_b", "User B", "user_b@example.com", "Password123"
@@ -73,6 +87,10 @@ public class UserFlowIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
+        org.olaz.instasprite_be.member.entity.Member userB = memberRepository.findByUsername("user_b").orElseThrow();
+        userB.verifyEmail();
+        memberRepository.save(userB);
+
         JsonNode loginBResponse = objectMapper.readTree(loginBResult.getResponse().getContentAsString());
         String tokenB = loginBResponse.path("data").path("accessToken").asText();
         assertThat(tokenB).isNotBlank();
@@ -83,12 +101,18 @@ public class UserFlowIntegrationTest extends BaseIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(initBody)
                         .header("Authorization", "Bearer " + tokenA))
+                .andDo(org.springframework.test.web.servlet.result.MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode initResponse = objectMapper.readTree(initResult.getResponse().getContentAsString());
         Long postId = initResponse.path("data").path("postId").asLong();
         assertThat(postId).isGreaterThan(0);
+
+        String key = initResponse.path("data").path("uploads").get(0).path("key").asText();
+        java.nio.file.Path filePath = java.nio.file.Paths.get(baseUploadDir).resolve(key);
+        java.nio.file.Files.createDirectories(filePath.getParent());
+        java.nio.file.Files.write(filePath, new byte[]{1, 2, 3});
 
         String commitBody = objectMapper.writeValueAsString(
                 java.util.Map.of(

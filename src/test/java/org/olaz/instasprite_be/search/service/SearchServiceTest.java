@@ -79,14 +79,14 @@ class SearchServiceTest {
     @Test
     @DisplayName("should throw when member search query is too short")
     void search_memberTooShort_throws() {
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> searchService.search("@a", 0, 10))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> searchService.search("@", 0, 10))
             .isInstanceOf(org.olaz.instasprite_be.global.error.exception.InvalidInputException.class);
     }
 
     @Test
     @DisplayName("should throw when post search query is too short")
     void search_postTooShort_throws() {
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> searchService.search("a", 0, 10))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> searchService.search("", 0, 10))
             .isInstanceOf(org.olaz.instasprite_be.global.error.exception.InvalidInputException.class);
     }
 

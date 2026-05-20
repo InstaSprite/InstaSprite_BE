@@ -77,7 +77,7 @@ class MemberPostServiceTest {
         given(memberProfileRepository.findMemberPostDtoPageByLoginMemberIdAndTargetUsername(eq(-1L), eq("targetUser"), any(Pageable.class)))
                 .willReturn(page);
 
-        PostImageDto imageDto = new PostImageDto(100L, 1L, "image.jpg", "alt", 800, 600);
+        PostImageDto imageDto = new PostImageDto(100L, 1L, "image.jpg", "alt", 800, 600, null);
         given(postImageRepository.findAllPostImageDtoByPostIdIn(List.of(100L)))
                 .willReturn(List.of(imageDto));
 
@@ -141,7 +141,7 @@ class MemberPostServiceTest {
         ReflectionTestUtils.setField(post, "id", 300L);
         given(postRepository.findTop3ByMemberIdOrderByIdDesc(2L)).willReturn(List.of(post));
 
-        PostImageDto imageDto = new PostImageDto(300L, 1L, "mini.jpg", "alt", 800, 600);
+        PostImageDto imageDto = new PostImageDto(300L, 1L, "mini.jpg", "alt", 800, 600, null);
         given(postImageRepository.findAllPostImageDtoByPostIdIn(List.of(300L)))
                 .willReturn(List.of(imageDto));
 

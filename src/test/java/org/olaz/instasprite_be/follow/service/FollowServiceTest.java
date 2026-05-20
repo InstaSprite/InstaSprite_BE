@@ -163,15 +163,17 @@ class FollowServiceTest {
         }
 
         @Test
-        @DisplayName("should throw when not currently following")
-        void unfollow_notFollowing_throws() {
+        @DisplayName("should return true when not currently following")
+        void unfollow_notFollowing_returnsTrue() {
             given(authUtil.getLoginMemberId()).willReturn(1L);
             given(memberRepository.findByUsername("userB")).willReturn(Optional.of(memberB));
             given(followRepository.findByMemberIdAndFollowMemberId(1L, memberB.getId()))
                     .willReturn(Optional.empty());
 
-            assertThatThrownBy(() -> followService.unfollow("userB"))
-                    .isInstanceOf(UnfollowFailException.class);
+            boolean result = followService.unfollow("userB");
+
+            assertThat(result).isTrue();
+            verify(followRepository, never()).delete(any());
         }
     }
 

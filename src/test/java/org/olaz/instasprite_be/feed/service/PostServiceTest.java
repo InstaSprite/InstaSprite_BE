@@ -52,6 +52,8 @@ class PostServiceTest {
     private StringExtractUtil stringExtractUtil;
     @Mock
     private EventPublisher eventPublisher;
+    @Mock
+    private org.olaz.instasprite_be.hashtag.service.HashtagService hashtagService;
 
     private long memberIdCounter = 1L;
 

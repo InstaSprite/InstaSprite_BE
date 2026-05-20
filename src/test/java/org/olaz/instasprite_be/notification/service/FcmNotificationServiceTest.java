@@ -1,5 +1,6 @@
 package org.olaz.instasprite_be.notification.service;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +32,7 @@ class FcmNotificationServiceTest {
         // The implementation in FcmNotificationService is commented out
         fcmNotificationService.sendEmailVerified(1L);
 
-        verifyNoInteractions(firebaseMessagingProvider);
+        verify(firebaseMessagingProvider).getIfAvailable();
         verifyNoInteractions(memberFcmTokenRepository);
         verifyNoInteractions(memberRepository);
     }

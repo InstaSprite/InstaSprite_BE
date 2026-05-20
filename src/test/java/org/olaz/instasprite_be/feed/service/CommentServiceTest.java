@@ -69,6 +69,7 @@ class CommentServiceTest {
                 .email(username + "@example.com")
                 .provider(MemberProvider.LOCAL)
                 .build();
+        member.verifyEmail();
         ReflectionTestUtils.setField(member, "id", memberIdCounter++);
         return member;
     }

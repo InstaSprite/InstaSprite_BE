@@ -23,8 +23,10 @@ import org.olaz.instasprite_be.member.dto.EditProfileResponse;
 import org.olaz.instasprite_be.member.dto.MenuMemberProfile;
 import org.olaz.instasprite_be.member.entity.Member;
 import org.olaz.instasprite_be.global.enums.MemberProvider;
+import org.olaz.instasprite_be.member.dto.SetPasswordRequest;
 import org.olaz.instasprite_be.member.exception.UsernameAlreadyExistException;
 import org.olaz.instasprite_be.member.repository.MemberRepository;
+import org.olaz.instasprite_be.global.error.exception.BusinessException;
 import org.olaz.instasprite_be.global.error.exception.InvalidInputException;
 import org.olaz.instasprite_be.global.util.AuthUtil;
 import org.olaz.instasprite_be.global.vo.Image;
@@ -41,6 +43,7 @@ class MemberServiceTest {
     @Mock private AuthUtil authUtil;
     @Mock private MemberRepository memberRepository;
     @Mock private ImageUploader imageUploader;
+    @Mock private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     private long memberIdCounter = 1L;
 
@@ -50,6 +53,17 @@ class MemberServiceTest {
                 .name("testuser")
                 .email("test@example.com")
                 .provider(MemberProvider.LOCAL)
+                .build();
+        ReflectionTestUtils.setField(member, "id", memberIdCounter++);
+        return member;
+    }
+
+    private Member createGoogleMember() {
+        Member member = Member.builder()
+                .username("googleuser")
+                .name("Google User")
+                .email("google@example.com")
+                .provider(MemberProvider.GOOGLE)
                 .build();
         ReflectionTestUtils.setField(member, "id", memberIdCounter++);
         return member;
@@ -226,6 +240,40 @@ class MemberServiceTest {
         void taken() {
             given(memberRepository.existsByUsername("taken")).willReturn(true);
             assertThat(memberService.isUsernameAvailable("taken")).isFalse();
+        }
+    }
+
+    @Nested
+    @DisplayName("setPasswordForGoogleAccount")
+    class SetPasswordForGoogleAccountTests {
+
+        @Test
+        @DisplayName("should set password for GOOGLE only account and upgrade to LINKED")
+        void success() {
+            Member member = createGoogleMember();
+            given(authUtil.getLoginMember()).willReturn(member);
+            SetPasswordRequest request = new SetPasswordRequest("newPassword123");
+            given(passwordEncoder.encode("newPassword123")).willReturn("encodedPassword");
+
+            memberService.setPasswordForGoogleAccount(request);
+
+            verify(passwordEncoder).encode("newPassword123");
+            verify(memberRepository).save(member);
+            assertThat(member.getPassword()).isEqualTo("encodedPassword");
+            assertThat(member.getProvider()).isEqualTo(MemberProvider.LINKED);
+        }
+
+        @Test
+        @DisplayName("should throw BusinessException if account already has local credentials")
+        void throwsWhenAlreadyHasLocalCredentials() {
+            Member member = createMember(); // LOCAL member
+            member.updatePassword("existingPassword"); // Give it a password
+            given(authUtil.getLoginMember()).willReturn(member);
+            SetPasswordRequest request = new SetPasswordRequest("newPassword123");
+
+            assertThatThrownBy(() -> memberService.setPasswordForGoogleAccount(request))
+                    .isInstanceOf(BusinessException.class)
+                    .hasMessageContaining("Invalid input");
         }
     }
 }

@@ -60,7 +60,7 @@ class PasswordResetServiceTest {
                 .name("Test User")
                 .email("test@example.com")
                 .provider(provider)
-                .password("old-encoded")
+                .password(provider == MemberProvider.LOCAL ? "old-encoded" : null)
                 .build();
         ReflectionTestUtils.setField(member, "id", 1L);
         if (emailVerified) {
