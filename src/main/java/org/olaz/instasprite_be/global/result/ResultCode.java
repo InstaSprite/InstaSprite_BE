@@ -111,7 +111,16 @@ public enum ResultCode {
 
 	// Notification
 	GET_NOTIFICATIONS_SUCCESS(200, "N001", "Retrieved notification history successfully."),
-	MARK_NOTIFICATION_READ_SUCCESS(200, "N002", "Marked notification as read successfully.");
+	MARK_NOTIFICATION_READ_SUCCESS(200, "N002", "Marked notification as read successfully."),
+
+	// Admin Dashboard
+	GET_DASHBOARD_OVERVIEW_SUCCESS(200, "AD001", "Retrieved dashboard overview."),
+	GET_DASHBOARD_REQUESTS_SUCCESS(200, "AD002", "Retrieved recent requests."),
+	GET_DASHBOARD_TIMESERIES_SUCCESS(200, "AD003", "Retrieved request timeseries."),
+	GET_DASHBOARD_ENDPOINTS_SUCCESS(200, "AD004", "Retrieved endpoint statistics."),
+	GET_DASHBOARD_ACTIVE_USERS_SUCCESS(200, "AD005", "Retrieved active users."),
+	GET_DASHBOARD_STATUS_CODES_SUCCESS(200, "AD006", "Retrieved status code breakdown."),
+	GET_DASHBOARD_HEALTH_SUCCESS(200, "AD007", "Retrieved infrastructure health.");
 
 	private final int status;
 	private final String code;

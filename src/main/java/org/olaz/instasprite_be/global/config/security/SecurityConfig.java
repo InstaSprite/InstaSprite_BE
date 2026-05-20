@@ -41,12 +41,23 @@ public class SecurityConfig {
     @Value("${SWAGGER_PASSWORD:admin}")
     private String swaggerPassword;
 
+    @Value("${ADMIN_USERNAME:admin}")
+    private String adminUsername;
+
+    @Value("${ADMIN_PASSWORD:admin}")
+    private String adminPassword;
+
     private static final String[] SWAGGER_ENDPOINTS = {
         "/v3/api-docs/**",
         "/swagger-ui/**",
         "/swagger-ui.html",
         "/swagger-resources/**",
         "/webjars/**"
+    };
+
+    private static final String[] ADMIN_ENDPOINTS = {
+        "/admin/**",
+        "/api/v1/admin/**"
     };
 
     private static final String[] PUBLIC_ENDPOINTS = {
@@ -94,15 +105,36 @@ public class SecurityConfig {
     }
 
     /**
-     * Security filter chain for Swagger UI endpoints with HTTP Basic Authentication
-     * This runs first (Order 1) to protect Swagger before the main security chain
+     * Security filter chain for Swagger UI with HTTP Basic Authentication.
      */
     @Bean
     @Order(1)
-    public SecurityFilterChain swaggerSecurityFilterChain(HttpSecurity http, UserDetailsService swaggerUserDetailsService) throws Exception {
+    public SecurityFilterChain swaggerSecurityFilterChain(HttpSecurity http) throws Exception {
         http
             .securityMatcher(SWAGGER_ENDPOINTS)
-            .userDetailsService(swaggerUserDetailsService)
+            .userDetailsService(swaggerUserDetailsService())
+            .authorizeHttpRequests(auth -> auth
+                .anyRequest().authenticated()
+            )
+            .httpBasic(basic -> {})
+            .sessionManagement(session -> 
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .csrf(csrf -> csrf.disable());
+
+        return http.build();
+    }
+
+    /**
+     * Security filter chain for Admin Dashboard with HTTP Basic Authentication.
+     * Uses separate credentials from Swagger (ADMIN_USERNAME / ADMIN_PASSWORD).
+     */
+    @Bean
+    @Order(2)
+    public SecurityFilterChain adminSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher(ADMIN_ENDPOINTS)
+            .userDetailsService(adminUserDetailsService())
             .authorizeHttpRequests(auth -> auth
                 .anyRequest().authenticated()
             )
@@ -118,7 +150,6 @@ public class SecurityConfig {
     /**
      * User details service for Swagger Basic Auth
      */
-    @Bean
     public UserDetailsService swaggerUserDetailsService() {
         UserDetails user = User.builder()
             .username(swaggerUsername)
@@ -128,8 +159,20 @@ public class SecurityConfig {
         return new InMemoryUserDetailsManager(user);
     }
 
+    /**
+     * User details service for Admin Dashboard Basic Auth
+     */
+    public UserDetailsService adminUserDetailsService() {
+        UserDetails user = User.builder()
+            .username(adminUsername)
+            .password(passwordEncoder().encode(adminPassword))
+            .roles("ADMIN")
+            .build();
+        return new InMemoryUserDetailsManager(user);
+    }
+
     @Bean
-    @Order(2)
+    @Order(3)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             // CORS configuration

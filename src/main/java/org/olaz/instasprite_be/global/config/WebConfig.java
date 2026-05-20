@@ -19,5 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("file:" + uploadBaseDir + "/");
+        registry.addResourceHandler("/admin/**")
+                .addResourceLocations("classpath:/static/admin/");
     }
 }
