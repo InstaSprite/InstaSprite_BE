@@ -69,13 +69,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
     
     private boolean isPublicEndpoint(String requestURI) {
-        return (requestURI.startsWith("/api/v1/accounts/") && requestURI.endsWith("/without")) ||
-               (requestURI.startsWith("/api/v1/accounts/") && requestURI.contains("/posts/recent/without")) ||
-               (requestURI.startsWith("/api/v1/accounts/") && requestURI.contains("/posts/without")) ||
+        return requestURI.contains("/without") ||
                requestURI.startsWith("/api/v1/auth/") ||
                requestURI.startsWith("/v3/api-docs/") ||
                requestURI.startsWith("/swagger-ui") ||
-               requestURI.startsWith("/actuator/");
+               requestURI.startsWith("/actuator/") ||
+               requestURI.startsWith("/images/") ||
+               requestURI.startsWith("/api/v1/local-storage/") ||
+               requestURI.equals("/api/v1/posts/most-liked") ||
+               requestURI.equals("/error");
     }
 
     private String extractTokenFromRequest(HttpServletRequest request) {

@@ -49,6 +49,9 @@ public class RefreshTokenController {
                 .type(jwtDto.getType())
                 .accessToken(jwtDto.getAccessToken())
                 .refreshToken(jwtDto.getRefreshToken())
+                .name(jwtDto.getName())
+                .username(jwtDto.getUsername())
+                .email(jwtDto.getEmail())
                 .build();
 
         return ResponseEntity.ok(ResultResponse.of(TOKEN_REFRESH_SUCCESS, jwtResponse));
