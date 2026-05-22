@@ -30,8 +30,7 @@ public class ImageUploader {
 		if (image.getImageUUID().equals("base-UUID")) {
 			return;
 		}
-		final String filename = convertToFilename(dirName, image);
-		storageService.delete(filename);
+		storageService.delete(image.getImageUrl());
 	}
 
 	private String convertToFilename(String dirName, Image image) {
