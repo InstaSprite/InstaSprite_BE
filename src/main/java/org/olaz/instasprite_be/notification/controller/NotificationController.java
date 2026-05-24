@@ -44,4 +44,29 @@ public class NotificationController {
         notificationService.markAsRead(notificationId, currentUserId);
         return ResponseEntity.ok(ResultResponse.of(ResultCode.MARK_NOTIFICATION_READ_SUCCESS));
     }
+    @GetMapping("/grouped")
+    public ResponseEntity<ResultResponse> getGroupedNotifications(
+            @PageableDefault(size = 20) Pageable pageable) {
+        
+        Long currentUserId = authUtil.getLoginMemberId();
+        Page<org.olaz.instasprite_be.notification.dto.GroupedNotificationDto> grouped = notificationService.getGroupedNotifications(currentUserId, pageable);
+        return ResponseEntity.ok(ResultResponse.of(ResultCode.GET_NOTIFICATIONS_SUCCESS, grouped));
+    }
+
+    @PutMapping("/group/read")
+    public ResponseEntity<ResultResponse> markGroupAsRead(
+            @org.springframework.web.bind.annotation.RequestParam org.olaz.instasprite_be.notification.entity.NotificationType type,
+            @org.springframework.web.bind.annotation.RequestParam String relatedEntityId) {
+        
+        Long currentUserId = authUtil.getLoginMemberId();
+        notificationService.markGroupAsRead(currentUserId, type, relatedEntityId);
+        return ResponseEntity.ok(ResultResponse.of(ResultCode.MARK_NOTIFICATION_READ_SUCCESS));
+    }
+
+    @PutMapping("/read-all")
+    public ResponseEntity<ResultResponse> markAllAsRead() {
+        Long currentUserId = authUtil.getLoginMemberId();
+        notificationService.markAllAsRead(currentUserId);
+        return ResponseEntity.ok(ResultResponse.of(ResultCode.MARK_NOTIFICATION_READ_SUCCESS));
+    }
 }
