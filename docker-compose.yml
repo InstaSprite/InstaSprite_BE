@@ -38,36 +38,6 @@ services:
     networks:
       - instasprite-network
 
-  # ---- RabbitMQ ----
-  rabbitmq:
-    image: rabbitmq:4-management-alpine
-    container_name: instasprite-rabbitmq
-    restart: unless-stopped
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
-    ports:
-      - "5672:5672"    # AMQP
-      - "15672:15672"  # Management UI
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-    networks:
-      - instasprite-network
-
-  # ---- Mailpit (Local SMTP Server) ----
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: instasprite-mailpit
-    restart: unless-stopped
-    ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # Web UI
-    networks:
-      - instasprite-network
-
   # ---- Spring Boot Application ----
   app:
     build:
@@ -83,18 +53,10 @@ services:
       SPRING_PROFILE: ${SPRING_PROFILE:-dev}
       DB_URL: jdbc:postgresql://postgres:5432/instasprite
       REDIS_HOST: redis
-      RABBITMQ_HOST: rabbitmq
-      # If you want to use Gmail instead of local Mailpit, comment these out:
-      # MAIL_HOST: mailpit
-      # MAIL_PORT: 1025
-      # MAIL_SMTP_AUTH: "false"
-      # MAIL_SMTP_STARTTLS: "false"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_healthy
-      rabbitmq:
         condition: service_healthy
     networks:
       - instasprite-network
