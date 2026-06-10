@@ -60,6 +60,9 @@ public abstract class BaseIntegrationTest {
     @Autowired protected CommentRepository commentRepository;
     @Autowired protected PostImageRepository postImageRepository;
     @Autowired protected BookmarkRepository bookmarkRepository;
+    @Autowired protected org.olaz.instasprite_be.notification.repository.NotificationRepository notificationRepository;
+    @Autowired protected org.olaz.instasprite_be.notification.repository.NotificationGroupRepository notificationGroupRepository;
+    @Autowired protected org.olaz.instasprite_be.notification.repository.MemberFcmTokenRepository memberFcmTokenRepository;
     @Autowired protected InMemoryRateLimiter inMemoryRateLimiter;
     @Autowired protected CacheManager cacheManager;
     @MockBean protected AuthUtil authUtil;
@@ -76,6 +79,9 @@ public abstract class BaseIntegrationTest {
         postImageRepository.deleteAllInBatch();
         followRepository.deleteAllInBatch();
         postRepository.deleteAllInBatch();
+        notificationRepository.deleteAllInBatch();
+        notificationGroupRepository.deleteAllInBatch();
+        memberFcmTokenRepository.deleteAllInBatch();
         memberRepository.deleteAllInBatch();
 
         // Clear rate limiters and caches

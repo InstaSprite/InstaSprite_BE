@@ -1,7 +1,5 @@
 package org.olaz.instasprite_be.member.controller;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -13,6 +11,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.olaz.instasprite_be.member.dto.RefreshTokenRequest;
 import org.olaz.instasprite_be.member.service.TokenStoreService;
+import org.olaz.instasprite_be.global.config.metrics.MetricsStore;
+import org.olaz.instasprite_be.global.config.security.JwtAuthenticationFilter;
 import org.olaz.instasprite_be.global.util.JwtUtil;
 import org.olaz.instasprite_be.global.util.UrlConstant;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +38,12 @@ class LogoutControllerTest {
 
     @MockBean
     private JwtUtil jwtUtil;
+
+    @MockBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @MockBean
+    private MetricsStore metricsStore;
 
     @Test
     @DisplayName("should explicitly revoke token and return 200 on logout")
