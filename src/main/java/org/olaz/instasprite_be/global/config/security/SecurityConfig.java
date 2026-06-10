@@ -82,6 +82,8 @@ public class SecurityConfig {
         "/api/v1/posts/*/without",
         "/api/v1/posts/without",
         "/api/v1/posts/hashtags/without",
+        "/api/v1/posts/*/likes",
+        "/api/v1/posts/*/likes/without",
 
         "/api/v1/hashtags/*/without",
 

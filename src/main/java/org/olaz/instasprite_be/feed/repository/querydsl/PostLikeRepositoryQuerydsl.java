@@ -20,6 +20,8 @@ public interface PostLikeRepositoryQuerydsl {
 
 	Page<LikeMemberDto> findCommentLikeMembersDtoPageExceptMeByCommentIdAndMemberId(Pageable pageable, Long commentId, Long memberId);
 
+	Page<LikeMemberDto> findPostLikeMembersDtoPageByPostId(Pageable pageable, Long postId, Long memberId);
+
 	List<PostLikeCountDto> findAllPostLikeCountDtoOfFollowingsLikedPostByMemberAndPostIdIn(Member member,
 		List<Long> postIds);
 

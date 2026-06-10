@@ -278,7 +278,7 @@ public class PostController {
 			+ "G004 - Invalid input type."),
 		@ApiResponse(responseCode = "401", description = "M003 - Login required."),
 	})
-	@GetMapping(POST_ID_LIKES_PATH)
+	@GetMapping({POST_ID_LIKES_PATH, POST_ID_LIKES_WITHOUT_PATH})
 	public ResponseEntity<ResultResponse> getMembersLikedPost(
 		@Parameter(description = "Post PK", example = "1", required = true) @PathVariable Long postId,
 		@Parameter(description = "Page number", example = "1", required = true) @RequestParam int page,

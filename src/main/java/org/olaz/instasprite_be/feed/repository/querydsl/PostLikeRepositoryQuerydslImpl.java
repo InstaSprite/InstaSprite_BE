@@ -95,6 +95,30 @@ public class PostLikeRepositoryQuerydslImpl implements PostLikeRepositoryQueryds
 	}
 
 	@Override
+	public Page<LikeMemberDto> findPostLikeMembersDtoPageByPostId(Pageable pageable, Long postId, Long memberId) {
+		final List<LikeMemberDto> likeMembersDtos = queryFactory
+			.select(new QLikeMemberDto(
+				postLike.member,
+				isFollowing(memberId, postLike.member),
+				isFollower(memberId, postLike.member)
+			))
+			.from(postLike)
+			.innerJoin(postLike.member, member)
+			.where(postLike.post.id.eq(postId))
+			.orderBy(postLike.id.desc())
+			.offset(pageable.getOffset())
+			.limit(pageable.getPageSize())
+			.fetch();
+
+		final long total = queryFactory
+			.selectFrom(postLike)
+			.where(postLike.post.id.eq(postId))
+			.fetchCount();
+
+		return new PageImpl<>(likeMembersDtos, pageable, total);
+	}
+
+	@Override
 	public Page<LikeMemberDto> findCommentLikeMembersDtoPageExceptMeByCommentIdAndMemberId(Pageable pageable, Long commentId, Long memberId) {
 		final List<LikeMemberDto> likeMembersDtos = queryFactory
 			.select(new QLikeMemberDto(

@@ -75,19 +75,11 @@ public class PostLikeService {
 	public Page<LikeMemberDto> getPostLikeMembersDtoPage(Long postId, int page, int size) {
 		final Post post = postRepository.findById(postId)
 			.orElseThrow(() -> new EntityNotFoundException(POST_NOT_FOUND));
-		final Member loginMember = authUtil.getLoginMember();
+		final Member loginMember = authUtil.getLoginMemberOrNull();
+		final Long loginMemberId = loginMember != null ? loginMember.getId() : -1L;
 		final Pageable pageable = PageRequest.of(page, size);
 
-		Page<LikeMemberDto> likeMemberDtoPage;
-		if (post.getMember().equals(loginMember)) {
-			likeMemberDtoPage = postLikeRepository.findPostLikeMembersDtoPageExceptMeByPostIdAndMemberId(pageable,
-				postId, loginMember.getId());
-		} else {
-			likeMemberDtoPage = postLikeRepository.findPostLikeMembersDtoPageOfFollowingsByMemberIdAndPostId(pageable,
-				loginMember.getId(), postId);
-		}
-
-		return likeMemberDtoPage;
+		return postLikeRepository.findPostLikeMembersDtoPageByPostId(pageable, postId, loginMemberId);
 	}
 
 	/**

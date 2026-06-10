@@ -78,6 +78,7 @@ public class UrlConstant {
     public static final String POST_ID_WITHOUT_PATH = "/{postId}/without";
     public static final String POST_LIKE_PATH = "/like";
     public static final String POST_ID_LIKES_PATH = "/{postId}/likes";
+    public static final String POST_ID_LIKES_WITHOUT_PATH = "/{postId}/likes/without";
     public static final String POST_SAVE_PATH = "/save";
 
     // ============================================

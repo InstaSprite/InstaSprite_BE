@@ -48,6 +48,25 @@ public class AuthUtil {
             throw new BusinessException(ErrorCode.MEMBER_NOT_FOUND);
         }
     }
+
+    /**
+     * Get the current logged-in member entity or null if not authenticated
+     * @return logged-in Member entity or null
+     */
+    public Member getLoginMemberOrNull() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
+            return null;
+        }
+
+        try {
+            Long memberId = Long.valueOf(authentication.getName());
+            return memberRepository.findById(memberId).orElse(null);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 }
 
 
